@@ -121,7 +121,11 @@
 
     var maxB = 0;
     for (i = 0; i < N; i++) maxB = Math.max(maxB, bottoms[i]);
-    grid.style.height = Math.max(0, maxB - G).toFixed(2) + 'px';
+    var nextH = Math.max(0, maxB - G).toFixed(2) + 'px';
+    if (grid.style.height !== nextH) {
+      grid.style.height = nextH;
+      if (window.ScrollTrigger) ScrollTrigger.refresh();
+    }
   }
 
   var lt = null;
@@ -268,14 +272,22 @@
   window.NCJWorks = { rebuild: build, layout: layout, ready: false };
   build();
 
-  /* 表头洗牌按钮 */
+  /* 表头洗牌按钮：柔和退场后再按新顺序错峰弹入 */
   var shuffleBtn = document.getElementById('worksShuffle');
+  var shuffling = false;
   if (shuffleBtn) {
     shuffleBtn.addEventListener('click', function () {
+      if (shuffling) return;
+      shuffling = true;
       shuffleBtn.classList.remove('is-spin');
       void shuffleBtn.offsetWidth;
       shuffleBtn.classList.add('is-spin');
-      build();
+      grid.classList.add('is-shuffling');
+      setTimeout(function () {
+        build();
+        grid.classList.remove('is-shuffling');
+        shuffling = false;
+      }, 170);
     });
   }
 
@@ -362,6 +374,11 @@
       }
     }, { passive: true });
 
+    var lbFrameEl = lb.querySelector('.work-lb-frame');
+    lb._frameEl = lbFrameEl;
+    if (window.NCJMotion && window.NCJMotion.refreshMagnetics) {
+      window.NCJMotion.refreshMagnetics();
+    }
     return lb;
   }
 
@@ -371,7 +388,7 @@
     buildLightbox();
     lastTrigger = triggerEl || document.activeElement;
     lbIdx = idx;
-    showLightboxItem();
+    showLightboxItem(0);
     lightbox.classList.add('is-open');
     lightbox.setAttribute('aria-hidden', 'false');
     lbOpen = true;
@@ -379,10 +396,16 @@
     if (lbCloseBtn) lbCloseBtn.focus({ preventScroll: true });
   }
 
-  function showLightboxItem() {
+  function showLightboxItem(dir) {
     if (!lightbox || lbIdx < 0) return;
     var it = items[lbIdx];
     var token = ++lbGen;
+
+    if (lightbox._frameEl && dir) {
+      lightbox._frameEl.classList.remove('is-slide-next', 'is-slide-prev');
+      void lightbox._frameEl.offsetWidth;
+      lightbox._frameEl.classList.add(dir > 0 ? 'is-slide-next' : 'is-slide-prev');
+    }
 
     lbTitleEl.textContent = it.title || ('作品 ' + it.label);
     lbCounterEl.textContent = pad(lbIdx + 1) + ' / ' + pad(items.length);
@@ -438,7 +461,7 @@
     if (!lbOpen) return;
     var n = items.length;
     lbIdx = (lbIdx + delta + n) % n;
-    showLightboxItem();
+    showLightboxItem(delta);
   }
 
   function openFromFig(fig) {

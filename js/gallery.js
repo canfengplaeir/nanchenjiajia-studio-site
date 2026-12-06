@@ -131,16 +131,46 @@
     });
   }
 
-  /* ---------- 4) 滚动位移 ---------- */
-  function apply(px) {
-    var d = Math.max(0, px) * RATE;
+  /* ---------- 4) 滚动位移 + 极细微滚速惯性倾角（停滚后 160ms 内回正，静止零耗电） ---------- */
+  var lastPx = 0;
+  var curSkew = 0;
+  var targetSkew = 0;
+  var skewRaf = 0;
 
+  function renderTracks(px, skewDeg) {
+    var d = Math.max(0, px) * RATE;
+    var sk = Math.abs(skewDeg) > 0.02 ? (' skewX(' + skewDeg.toFixed(2) + 'deg)') : '';
     for (var i = 0; i < rows.length; i++) {
       var row = rows[i];
       var m = d % row.unit;
       var x = row.dir < 0 ? -m : -row.unit + m;
-      row.track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
+      var signedSk = sk ? (' skewX(' + (row.dir < 0 ? skewDeg : -skewDeg).toFixed(2) + 'deg)') : '';
+      row.track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)' + signedSk;
     }
+  }
+
+  function settleSkew() {
+    curSkew += (targetSkew - curSkew) * 0.22;
+    targetSkew *= 0.72;
+    renderTracks(lastPx, curSkew);
+    if (Math.abs(curSkew) > 0.025 || Math.abs(targetSkew) > 0.025) {
+      skewRaf = requestAnimationFrame(settleSkew);
+    } else {
+      curSkew = 0;
+      targetSkew = 0;
+      renderTracks(lastPx, 0);
+      skewRaf = 0;
+    }
+  }
+
+  function apply(px) {
+    var delta = px - lastPx;
+    lastPx = px;
+    if (!reduce && Math.abs(delta) > 0.5) {
+      targetSkew = Math.max(-1.65, Math.min(1.65, delta * 0.045));
+      if (!skewRaf) skewRaf = requestAnimationFrame(settleSkew);
+    }
+    renderTracks(px, curSkew);
   }
 
   measure();
@@ -278,13 +308,23 @@
       }
     }, { passive: true });
 
+    lb._frameEl = lb.querySelector('.work-lb-frame');
+    if (window.NCJMotion && window.NCJMotion.refreshMagnetics) {
+      window.NCJMotion.refreshMagnetics();
+    }
     return lb;
   }
 
-  function showLightboxItem() {
+  function showLightboxItem(dir) {
     if (!lightbox || lbIdx < 0) return;
     var item = resolvedItems[lbIdx];
     var token = ++lbGen;
+
+    if (lightbox._frameEl && dir) {
+      lightbox._frameEl.classList.remove('is-slide-next', 'is-slide-prev');
+      void lightbox._frameEl.offsetWidth;
+      lightbox._frameEl.classList.add(dir > 0 ? 'is-slide-next' : 'is-slide-prev');
+    }
 
     lbTitleEl.textContent = item.t || ('FRAME ' + pad(lbIdx + 1));
     lbCounterEl.textContent = pad(lbIdx + 1) + ' / ' + pad(resolvedItems.length);
@@ -321,7 +361,7 @@
     buildLightbox();
     lastTrigger = trigger || doc.activeElement;
     lbIdx = idx;
-    showLightboxItem();
+    showLightboxItem(0);
     lightbox.classList.add('is-open');
     lightbox.setAttribute('aria-hidden', 'false');
     lbOpen = true;
@@ -345,7 +385,7 @@
     if (!lbOpen) return;
     var n = resolvedItems.length;
     lbIdx = (lbIdx + delta + n) % n;
-    showLightboxItem();
+    showLightboxItem(delta);
   }
 
   rowsEl.addEventListener('click', function (e) {

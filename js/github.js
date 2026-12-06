@@ -210,7 +210,23 @@
     host.appendChild(months);
     host.appendChild(body);
 
-    if ($('ghTotal')) $('ghTotal').textContent = person.total;
+    const totalEl = $('ghTotal');
+    if (totalEl) {
+      const target = Number(person.total) || 0;
+      const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      if (window.gsap && !reduce && target > 0) {
+        const counter = { v: 0 };
+        gsap.killTweensOf(totalEl);
+        gsap.to(counter, {
+          v: target,
+          duration: 0.72,
+          ease: 'power2.out',
+          onUpdate: function () { totalEl.textContent = Math.round(counter.v); }
+        });
+      } else {
+        totalEl.textContent = String(target);
+      }
+    }
   }
 
   /* ============================================================

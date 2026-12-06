@@ -1,7 +1,8 @@
 /* ============================================================
    全站漂浮粒子：白色微光点从下往上缓缓浮起
-   —— 固定在窗口上（不随页面滚动），黑底处最清晰，不拦截点击
-   主页 index.html 与 github.html 共用本文件
+   · 固定在窗口上（不随页面滚动），黑底处最清晰，不拦截点击
+   · 桌面端指针经过时产生柔和微风散逸，滚动时叠加细腻纵向惯性漂移
+   · 遵循 prefers-reduced-motion，标签页切到后台自动停帧省电
    ============================================================ */
 (function () {
   const cvs = document.getElementById('bgParticles');
@@ -9,6 +10,7 @@
 
   const ctx = cvs.getContext('2d');
   const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const fine = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
   let W = 0, H = 0, dpr = 1, dots = [], raf = null;
 
   // —— 可调参数 ——
@@ -17,47 +19,111 @@
   const MAX_N   = 190;     // 最多粒子数
   const SPEED   = 0.34;    // 上浮速度倍率（越大越快）
 
+  // 交互微风与滚动惯性状态
+  const ptr = { x: -9999, y: -9999, vx: 0, vy: 0, on: false };
+  let lastScrollY = window.scrollY || 0;
+  let scrollBoost = 0;
+
+  if (!reduce && fine) {
+    window.addEventListener('pointermove', function (e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      const nx = e.clientX * dpr;
+      const ny = e.clientY * dpr;
+      if (ptr.on) {
+        ptr.vx = Math.max(-18 * dpr, Math.min(18 * dpr, nx - ptr.x));
+        ptr.vy = Math.max(-18 * dpr, Math.min(18 * dpr, ny - ptr.y));
+      }
+      ptr.x = nx;
+      ptr.y = ny;
+      ptr.on = true;
+    }, { passive: true });
+    document.addEventListener('mouseleave', function () {
+      ptr.on = false;
+      ptr.vx = 0;
+      ptr.vy = 0;
+    });
+  }
+
+  if (!reduce) {
+    window.addEventListener('scroll', function () {
+      const sy = window.scrollY || document.documentElement.scrollTop || 0;
+      const dy = sy - lastScrollY;
+      lastScrollY = sy;
+      scrollBoost = Math.max(-2.6, Math.min(2.6, scrollBoost - dy * 0.018));
+    }, { passive: true });
+  }
+
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = cvs.width  = Math.floor(window.innerWidth  * dpr);
     H = cvs.height = Math.floor(window.innerHeight * dpr);
   }
 
-  function makeDot(atBottom) {
+  function makeDot(atBottom, atTop) {
+    const depth = 0.55 + Math.random() * 0.75; // 景深权重：亮一点的大点受滚动/微风影响更明显
     return {
       x: Math.random() * W,
-      // 首次播种时铺满整屏；补充的粒子从屏幕下方进场
-      y: atBottom ? H + Math.random() * 60 * dpr : Math.random() * H,
-      r: (Math.random() * 1.7 + 0.8) * dpr,
-      vx: (Math.random() - 0.5) * 0.14 * dpr,          // 极轻微的横向漂移
-      vy: -(Math.random() * 0.30 + 0.10) * dpr * SPEED,// 恒定向上
-      a: Math.random() * 0.40 + 0.12,                  // 基础亮度
-      pa: Math.random() * Math.PI * 2,                 // 呼吸相位
-      ps: Math.random() * 0.012 + 0.004                // 呼吸速度
+      y: atBottom ? H + Math.random() * 60 * dpr : (atTop ? -Math.random() * 40 * dpr : Math.random() * H),
+      r: (Math.random() * 1.65 + 0.75) * dpr,
+      vx: (Math.random() - 0.5) * 0.14 * dpr,
+      vy: -(Math.random() * 0.30 + 0.10) * dpr * SPEED,
+      bx: 0,                                    // 微风瞬时附加速度
+      by: 0,
+      d: depth,
+      a: Math.random() * 0.40 + 0.12,
+      pa: Math.random() * Math.PI * 2,
+      ps: Math.random() * 0.012 + 0.004
     };
   }
 
   function seed() {
     const n = Math.max(MIN_N, Math.min(MAX_N, Math.round(W * H / (DENSITY * dpr))));
     dots = [];
-    for (let i = 0; i < n; i++) dots.push(makeDot(false));
+    for (let i = 0; i < n; i++) dots.push(makeDot(false, false));
   }
 
   function tick() {
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = '#ffffff';
+
+    const R = 120 * dpr;
+    const R2 = R * R;
+    const sb = scrollBoost * dpr;
+    scrollBoost *= 0.88;
+    if (Math.abs(scrollBoost) < 0.004) scrollBoost = 0;
+    ptr.vx *= 0.8;
+    ptr.vy *= 0.8;
+
     for (let i = 0; i < dots.length; i++) {
       const p = dots[i];
-      p.x += p.vx;
-      p.y += p.vy;
+
+      if (ptr.on) {
+        const dx = p.x - ptr.x;
+        const dy = p.y - ptr.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < R2 && d2 > 0.01) {
+          const dist = Math.sqrt(d2);
+          const falloff = (1 - dist / R);
+          const push = falloff * falloff * 0.22 * dpr * p.d;
+          p.bx += (dx / dist) * push + ptr.vx * falloff * 0.012 * p.d;
+          p.by += (dy / dist) * push + ptr.vy * falloff * 0.012 * p.d;
+        }
+      }
+
+      p.bx *= 0.92;
+      p.by *= 0.92;
+
+      p.x += p.vx + p.bx;
+      p.y += p.vy + p.by + sb * p.d;
       p.pa += p.ps;
 
-      // 飘出上边界 → 从底部重新进场；左右越界 → 从另一侧绕回
-      if (p.y < -12 * dpr) { dots[i] = makeDot(true); continue; }
+      if (p.y < -18 * dpr) { dots[i] = makeDot(true, false); continue; }
+      if (p.y > H + 72 * dpr) { dots[i] = makeDot(false, true); continue; }
       if (p.x < -12 * dpr) p.x = W + 12 * dpr;
       if (p.x >  W + 12 * dpr) p.x = -12 * dpr;
 
-      ctx.globalAlpha = Math.max(0.03, p.a + Math.sin(p.pa) * 0.12);
+      const glow = Math.min(0.28, (Math.abs(p.bx) + Math.abs(p.by)) * 0.08);
+      ctx.globalAlpha = Math.min(0.88, Math.max(0.03, p.a + Math.sin(p.pa) * 0.12 + glow));
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.fill();
@@ -68,7 +134,6 @@
 
   function start() {
     if (reduce) {
-      // 尊重系统「减弱动效」：仅绘制一帧静态微尘，不跑循环
       ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = '#ffffff';
       for (let i = 0; i < dots.length; i++) {
@@ -98,7 +163,6 @@
       if (reduce) start();
     }, 150);
   });
-  // 标签页切到后台时停掉，省电
   document.addEventListener('visibilitychange', function () {
     if (reduce) return;
     if (document.hidden) stop(); else start();

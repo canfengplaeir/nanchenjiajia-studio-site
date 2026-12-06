@@ -223,9 +223,11 @@
     });
   }
 
+  var albumSection = document.querySelector('.album');
   function setState(next, note) {
     bar.setAttribute('data-state', next);
     bar.setAttribute('aria-pressed', next === 'playing' ? 'true' : 'false');
+    if (albumSection) albumSection.classList.toggle('is-playing', next === 'playing');
     var cur = localTracks[currentKey];
     bar.setAttribute('aria-label', (cur ? cur.title : '本地曲目') + (next === 'playing' ? ' 播放中，点击暂停' : '，点击播放'));
     icon.textContent = next === 'playing' ? '❚❚' : (next === 'loading' ? '···' : '▶');
@@ -307,9 +309,15 @@
     setState('blocked', '音频载入失败');
   });
 
-  /* 曲目行点击 + 键盘可访问性 */
+  /* 曲目行点击 + 键盘可访问性 + 柔和墨波点击反馈 */
+  function pulseRow(el) {
+    el.classList.remove('is-hit');
+    void el.offsetWidth;
+    el.classList.add('is-hit');
+  }
   document.querySelectorAll('.track[data-play]').forEach(function (t) {
     t.addEventListener('click', function () {
+      pulseRow(t);
       var key = t.getAttribute('data-play');
       if (key === currentKey && !audio.paused) audio.pause();
       else playTrack(key);
@@ -317,6 +325,7 @@
     t.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
         e.preventDefault();
+        pulseRow(t);
         var key = t.getAttribute('data-play');
         if (key === currentKey && !audio.paused) audio.pause();
         else playTrack(key);

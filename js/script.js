@@ -274,27 +274,77 @@ if (HAS_GSAP && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
    ============================================================ */
 (function () {
   const frame   = document.getElementById('heroFrame');
+  const picture = frame ? frame.querySelector('picture') : null;
   const edge    = document.getElementById('cropEdge');
   const hint    = document.getElementById('scrollHint');
   const caption = document.querySelector('.hero-caption');
   const sticky  = document.querySelector('.hero-sticky');
   const root    = document.documentElement;
+  const reduce  = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const fine    = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
 
   const KEEP = 0;   // 可视区最终保留高度（vh）
 
   let ticking = false;
+  let scrollEased = 0;
+  let mx = 0, my = 0, tx = 0, ty = 0, pRaf = 0;
+
+  function applyHeroDepth() {
+    if (!picture || reduce) return;
+    const sc = 1 + scrollEased * 0.055;
+    const sy = -scrollEased * 22;
+    picture.style.transform =
+      'translate3d(' + mx.toFixed(2) + 'px,' + (sy + my).toFixed(2) + 'px,0) scale(' + sc.toFixed(4) + ')';
+  }
+
+  function tickMouseParallax() {
+    mx += (tx - mx) * 0.09;
+    my += (ty - my) * 0.09;
+    applyHeroDepth();
+    if (Math.abs(tx - mx) > 0.08 || Math.abs(ty - my) > 0.08) {
+      pRaf = requestAnimationFrame(tickMouseParallax);
+    } else {
+      mx = tx;
+      my = ty;
+      applyHeroDepth();
+      pRaf = 0;
+    }
+  }
+
+  if (picture && fine && !reduce) {
+    window.addEventListener('pointermove', function (e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      if (scrollEased > 0.92) { tx = 0; ty = 0; }
+      else {
+        tx = ((e.clientX / window.innerWidth) - 0.5) * -12;
+        ty = ((e.clientY / window.innerHeight) - 0.5) * -9;
+      }
+      if (!pRaf) pRaf = requestAnimationFrame(tickMouseParallax);
+    }, { passive: true });
+    document.addEventListener('mouseleave', function () {
+      tx = 0; ty = 0;
+      if (!pRaf) pRaf = requestAnimationFrame(tickMouseParallax);
+    });
+  }
 
   function update() {
     const raw = Math.min(Math.max(-sticky.getBoundingClientRect().top / window.innerHeight, 0), 1);
     const eased = raw * raw * (3 - 2 * raw);   // smoothstep
+    scrollEased = eased;
 
     frame.style.height = (100 - (100 - KEEP) * eased) + 'vh';
+    applyHeroDepth();
 
     // 开场 / 轻量入场动画期间不参与（交给 GSAP 控制），结束后才接管
     if (!root.classList.contains('is-intro') && !root.classList.contains('is-entering')) {
-      edge.style.opacity    = raw > 0.04 ? '1' : '0';
+      const cropping = raw > 0.04;
+      edge.style.opacity    = cropping ? '1' : '0';
+      edge.classList.toggle('is-cropping', cropping);
       hint.style.opacity    = raw > 0.05 ? '0' : '1';
       caption.style.opacity = raw > 0.3  ? '0' : '1';
+      if (!reduce) {
+        caption.style.transform = 'translate3d(0,' + (-raw * 28).toFixed(1) + 'px,0)';
+      }
     }
 
     ticking = false;

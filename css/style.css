@@ -137,9 +137,19 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   padding: 13px 28px;
-  background: rgba(0, 0, 0, 0.82);
-  backdrop-filter: blur(6px);
+  background: rgba(0, 0, 0, 0.80);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
+  transition: background-color 0.35s ease, border-bottom-color 0.35s ease,
+              backdrop-filter 0.35s ease, box-shadow 0.35s ease;
+}
+.navbar.is-scrolled {
+  background: rgba(0, 0, 0, 0.92);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
 }
 
 .brand {
@@ -161,7 +171,9 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   display: block;
   line-height: 0;
   transform-origin: 50% 50%;
-  transition: transform 0.45s cubic-bezier(.2, .8, .3, 1);
+  translate: var(--mx, 0px) var(--my, 0px);
+  transition: transform 0.45s cubic-bezier(.2, .8, .3, 1),
+              translate 0.45s cubic-bezier(.16, 1, .3, 1);
   will-change: transform;
 }
 
@@ -440,8 +452,15 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   will-change: height;
 }
 
-/* 图片：铺满可视区并居中裁切，
-   可视区上下收窄时，图片中间那一条始终留在可视区中央 */
+/* 图片容器（picture 负责滚动景深与微弱鼠标视差，img 保留给 GSAP 入场，互不冲突） */
+.hero-frame > picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
 .hero-img {
   position: absolute;
   inset: 0;
@@ -453,7 +472,7 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   filter: grayscale(100%) contrast(1.08);   /* 黑白漫画感 */
 }
 
-/* 裁切窗口的上下边线 + 四角极细漫画画幅定位线 */
+/* 裁切窗口的上下边线 + 四角极细漫画画幅定位线（随裁切聚拢） */
 .crop-edge {
   position: absolute;
   inset: 0;
@@ -461,20 +480,26 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   border-bottom: 1px solid rgba(255, 255, 255, 0.38);
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.35s ease;
 }
 .ce-tick {
   position: absolute;
   width: 12px;
   height: 12px;
-  border-color: rgba(255, 255, 255, 0.52);
+  border-color: rgba(255, 255, 255, 0.56);
   border-style: solid;
   border-width: 0;
+  opacity: 0.35;
+  transition: transform 0.55s cubic-bezier(.16, 1, .3, 1), opacity 0.4s ease;
 }
-.ce-tick--tl { top: 14px; left: 18px; border-top-width: 1px; border-left-width: 1px; }
-.ce-tick--tr { top: 14px; right: 18px; border-top-width: 1px; border-right-width: 1px; }
-.ce-tick--bl { bottom: 14px; left: 18px; border-bottom-width: 1px; border-left-width: 1px; }
-.ce-tick--br { bottom: 14px; right: 18px; border-bottom-width: 1px; border-right-width: 1px; }
+.ce-tick--tl { top: 14px; left: 18px; border-top-width: 1px; border-left-width: 1px; transform: translate(-8px, -8px); }
+.ce-tick--tr { top: 14px; right: 18px; border-top-width: 1px; border-right-width: 1px; transform: translate(8px, -8px); }
+.ce-tick--bl { bottom: 14px; left: 18px; border-bottom-width: 1px; border-left-width: 1px; transform: translate(-8px, 8px); }
+.ce-tick--br { bottom: 14px; right: 18px; border-bottom-width: 1px; border-right-width: 1px; transform: translate(8px, 8px); }
+.crop-edge.is-cropping .ce-tick {
+  opacity: 1;
+  transform: translate(0, 0);
+}
 
 .hero-caption {
   position: absolute;
@@ -1073,14 +1098,42 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   flex: 0 0 auto;
   width: 320px;
   max-width: 100%;
+  perspective: 900px;
 }
 .album-cover {
+  position: relative;
   width: 320px;
   aspect-ratio: 1 / 1;
   border: 1px solid var(--line);
   overflow: hidden;
   background: #111;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.55s cubic-bezier(.16, 1, .3, 1),
+              border-color 0.4s ease, box-shadow 0.5s ease;
+  will-change: transform;
 }
+.album-cover.is-tilting {
+  transition: transform 0.12s linear, border-color 0.3s ease, box-shadow 0.3s ease;
+  border-color: rgba(255, 255, 255, 0.36);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72);
+}
+.album.is-playing .album-cover {
+  animation: albumHalo 3.8s ease-in-out infinite;
+}
+@keyframes albumHalo {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 12px 36px rgba(0, 0, 0, 0.65); }
+  50%      { box-shadow: 0 0 22px rgba(255, 255, 255, 0.14), 0 14px 40px rgba(0, 0, 0, 0.72); }
+}
+.album-cover-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(240px circle at var(--glx, 50%) var(--gly, 50%),
+              rgba(255, 255, 255, 0.17), transparent 62%);
+  transition: opacity 0.35s ease;
+}
+.album-cover.is-tilting .album-cover-sheen { opacity: 1; }
 .album-cover img {
   width: 100%;
   height: 100%;
@@ -1178,8 +1231,9 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   padding: 14px 8px 14px 12px;
   flex: 0 0 auto;
   border-bottom: 1px solid var(--line);
+  overflow: hidden;
   cursor: pointer;
-  transition: background-color .22s ease, padding-left .22s ease;
+  transition: background-color .22s ease;
 }
 .track::before {
   content: '';
@@ -1191,7 +1245,22 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   background: var(--white);
   transform: scaleY(0);
   transform-origin: center;
-  transition: transform .26s cubic-bezier(.22, .61, .36, 1);
+  transition: transform .32s cubic-bezier(.16, 1, .3, 1), opacity .25s ease;
+}
+.track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03) 45%, transparent 75%);
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+.track.is-hit::after {
+  animation: trackSweep 0.52s cubic-bezier(.16, 1, .3, 1);
+}
+@keyframes trackSweep {
+  from { transform: translateX(-100%); opacity: 1; }
+  to   { transform: translateX(100%);  opacity: 0; }
 }
 .track:last-child { border-bottom: none; }
 .track:hover { background: rgba(255, 255, 255, 0.045); }
@@ -1200,6 +1269,8 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
 .track.is-playing::before { transform: scaleY(1); opacity: 1; }
 .track.is-playing { background: rgba(255, 255, 255, 0.035); }
 .track.active .t-title { color: #fff; }
+.track:hover .t-title { transform: translateX(6px); }
+.track:hover .t-no { color: rgba(255, 255, 255, 0.85); }
 .track.is-playing .t-no { color: var(--white); }
 .track.is-playing .t-no::after {
   content: '';
@@ -1221,11 +1292,13 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   font-size: 13px;
   letter-spacing: 1px;
   color: var(--white-dim);
+  transition: color 0.24s ease;
 }
 .t-title {
   font-size: 12px;               /* 曲名字号与 Tsukishiro Hikari 一致 */
   letter-spacing: 1px;
   color: var(--white);
+  transition: transform 0.34s cubic-bezier(.16, 1, .3, 1), color 0.24s ease;
 }
 .t-artist {
   font-size: 12px;
@@ -1378,6 +1451,12 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   border: 1px solid var(--line);
   background: #111;
   margin-bottom: 26px;
+  transition: border-color 0.35s ease, box-shadow 0.45s ease, transform 0.45s cubic-bezier(.16, 1, .3, 1);
+}
+.gh-avatar:hover {
+  border-color: rgba(255, 255, 255, 0.46);
+  box-shadow: 0 0 28px rgba(255, 255, 255, 0.10);
+  transform: scale(1.025);
 }
 
 /* 头像加载失败时的首字母占位 */
@@ -1556,19 +1635,23 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
 }
 
 .gh-repo {
+  position: relative;
   display: block;
   border: 1px solid var(--line);
   background: #0b0b0b;
   padding: 22px 24px;
+  overflow: hidden;
   text-decoration: none;
   color: inherit;
-  transition: border-color 0.3s ease, background 0.3s ease, transform 0.3s ease;
+  transition: border-color 0.32s ease, background-color 0.32s ease,
+              transform 0.42s cubic-bezier(.16, 1, .3, 1), box-shadow 0.42s ease;
 }
 
 .gh-repo:hover {
-  border-color: rgba(255, 255, 255, 0.42);
-  background: #121212;
-  transform: translateY(-3px);
+  border-color: rgba(255, 255, 255, 0.44);
+  background: #111111;
+  transform: translateY(-4px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
 }
 
 .gh-repo-head {
@@ -1831,14 +1914,17 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   color: transparent;                  /* 图没到时不要露出 alt 文字 */
   background: #101010;
   filter: grayscale(0.45) brightness(0.92) contrast(1.02);  /* 默认略褪色，悬停才完全还原 */
-  transition: filter 0.55s ease;
+  transition: filter 0.6s cubic-bezier(.16, 1, .3, 1),
+              transform 0.85s cubic-bezier(.16, 1, .3, 1);
+  will-change: transform;
 }
 .work:hover {
   z-index: 3;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
 }
 .work:hover img {
-  filter: none;                        /* 悬停还原彩色（不放大，避免裁到画面） */
+  filter: none;
+  transform: scale(1.035);             /* 画框锁死，画幅内极缓微放，呼吸感更强 */
 }
 .work-no {
   position: absolute;
@@ -1846,13 +1932,14 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   bottom: 6px;
   font-size: 9px;
   letter-spacing: 1.5px;
-  color: rgba(255, 255, 255, 0.75);
+  color: rgba(255, 255, 255, 0.78);
   font-variant-numeric: tabular-nums;
   opacity: 0;
-  transition: opacity 0.4s ease;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+  transform: translateY(4px);
+  transition: opacity 0.36s ease, transform 0.36s cubic-bezier(.16, 1, .3, 1);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
 }
-.work:hover .work-no { opacity: 1; }
+.work:hover .work-no { opacity: 1; transform: translateY(0); }
 
 /* 入场：逐块上浮。is-js 由 works.js 注入内容后加上，
    万一脚本没跑，图片也不会永远停在隐形状态 */
@@ -1863,6 +1950,11 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
 }
 .works-grid.is-js .work:not(.is-in) { transition-delay: var(--d, 0s); }
 .works-grid.is-js .work.is-in { opacity: 1; transform: none; }
+.works-grid.is-shuffling .work {
+  opacity: 0.24 !important;
+  transform: scale(0.968) !important;
+  transition: opacity 0.16s ease, transform 0.16s ease !important;
+}
 
 /* ============ STUDIO 下方：封面花带（两条斜带交叉成不规则 X） ============ */
 /* 用 assets/covers 里的封面缩略图拼两条长带，宽度远超视口 → 从页面两侧伸出，
@@ -2322,13 +2414,13 @@ html:not(.js-on) .arc-ch { opacity: 1; }
   height: 100%;
   object-fit: cover;
   opacity: 0;
-  /* 平时压一点点，别让彩色插画把整页的黑白基调顶掉；指上去恢复原样 */
+  /* 平时压一点点，别让彩色插画把整页的黑白基调顶掉；指上去恢复原样并轻微呼吸放大 */
   filter: saturate(.92) brightness(.9);
-  transition: opacity .8s ease, filter .45s ease;
+  transition: opacity .8s ease, filter .48s ease, transform .78s cubic-bezier(.16, 1, .3, 1);
 }
 .arc-gal-item.is-in img { opacity: 1; }
 .arc-gal-item:hover img,
-.arc-gal-item:focus-visible img { filter: none; }
+.arc-gal-item:focus-visible img { filter: none; transform: scale(1.045); }
 .arc-gal-cap {
   position: absolute;
   left: 0;
@@ -2574,4 +2666,165 @@ body.lb-on { overflow: hidden; }
   .work-lb-head { gap: 10px; }
   .work-lb-title { letter-spacing: 2px; font-size: 14px; }
   .work-lb-actions { gap: 10px; }
+}
+
+/* ============ 全局黑白极简微动效扩展（motion.js 配套） ============ */
+
+/* 1) 桌面端极简随动光环光标（静止自动停帧，悬浮媒体卡浮现 VIEW/PLAY/OPEN） */
+.ncj-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9990;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: transparent;
+  mix-blend-mode: difference;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+  transition: width 0.32s cubic-bezier(.16, 1, .3, 1),
+              height 0.32s cubic-bezier(.16, 1, .3, 1),
+              margin 0.32s cubic-bezier(.16, 1, .3, 1),
+              border-color 0.25s ease,
+              background-color 0.25s ease,
+              opacity 0.25s ease;
+}
+.ncj-cursor.is-on { opacity: 1; }
+.ncj-cursor.is-link {
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-color: rgba(255, 255, 255, 0.68);
+  background: rgba(255, 255, 255, 0.05);
+}
+.ncj-cursor.is-media {
+  width: 58px;
+  height: 58px;
+  margin: -29px 0 0 -29px;
+  mix-blend-mode: normal;
+  border-color: rgba(255, 255, 255, 0.82);
+  background: rgba(0, 0, 0, 0.48);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.ncj-cursor.is-down {
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-color: rgba(255, 255, 255, 0.92);
+}
+.ncj-cursor-label {
+  font-family: 'SF Mono', 'Menlo', 'Consolas', monospace;
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: var(--white);
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.22s ease, transform 0.26s cubic-bezier(.16, 1, .3, 1);
+}
+.ncj-cursor.is-media .ncj-cursor-label {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* 2) 磁吸微回弹（使用独立 translate 属性，绝不覆盖 transform / GSAP FLIP） */
+.bgm-toggle,
+.works-shuffle,
+.ps-bar,
+.gs-bar,
+.work-lb-close,
+.work-lb-nav,
+.arc-soc svg {
+  translate: var(--mx, 0px) var(--my, 0px);
+  transition: translate 0.44s cubic-bezier(.16, 1, .3, 1),
+              color 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+}
+
+/* 3) 暗面卡片单色追光边线与表面柔光 */
+.gh-graph-wrap {
+  position: relative;
+  overflow: hidden;
+}
+.gh-repo::after,
+.gh-graph-wrap::after,
+.about-avatar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(280px circle at var(--sx, 50%) var(--sy, 50%),
+              rgba(255, 255, 255, 0.075), transparent 64%);
+  transition: opacity 0.35s ease;
+}
+.gh-repo:hover::after,
+.gh-graph-wrap:hover::after,
+.about-avatar:hover::after {
+  opacity: 1;
+}
+
+/* 4) 分区表头底线左→右拉展入场 */
+.works-head.has-reveal,
+.arc-gal-head.has-reveal {
+  position: relative;
+  border-bottom-color: transparent;
+}
+.works-head.has-reveal::after,
+.arc-gal-head.has-reveal::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--line);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.9s cubic-bezier(.16, 1, .3, 1) 0.15s;
+}
+.works-head.is-revealed::after,
+.arc-gal-head.is-revealed::after {
+  transform: scaleX(1);
+}
+
+/* 5) 灯箱入场弹簧 + 左右翻页方向滑入 */
+.work-lb .work-lb-head,
+.work-lb .work-lb-stage {
+  transform: translateY(10px) scale(0.985);
+  transition: transform 0.38s cubic-bezier(.16, 1, .3, 1);
+}
+.work-lb.is-open .work-lb-head,
+.work-lb.is-open .work-lb-stage {
+  transform: none;
+}
+.work-lb-frame.is-slide-next {
+  animation: lbSlideNext 0.34s cubic-bezier(.16, 1, .3, 1);
+}
+.work-lb-frame.is-slide-prev {
+  animation: lbSlidePrev 0.34s cubic-bezier(.16, 1, .3, 1);
+}
+@keyframes lbSlideNext {
+  from { opacity: 0.45; transform: translateX(22px) scale(0.985); }
+  to   { opacity: 1;    transform: none; }
+}
+@keyframes lbSlidePrev {
+  from { opacity: 0.45; transform: translateX(-22px) scale(0.985); }
+  to   { opacity: 1;    transform: none; }
+}
+
+/* 6) 尊重系统「减弱动态效果」 */
+@media (prefers-reduced-motion: reduce) {
+  .ncj-cursor { display: none !important; }
+  .album.is-playing .album-cover { animation: none; }
+  .work:hover img,
+  .arc-gal-item:hover img,
+  .gh-avatar:hover { transform: none; }
 }

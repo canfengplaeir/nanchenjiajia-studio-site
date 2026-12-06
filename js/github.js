@@ -240,26 +240,36 @@
     if (!host) return;
     host.innerHTML = '';
 
-    person.repos.forEach(function (r) {
+    person.repos.forEach(function (r, idx) {
       const card = document.createElement('a');
-      card.className = 'gh-repo';
+      card.className = 'gh-repo corner-frame';
       card.href = person.url + '/' + r.name;
       card.target = '_blank';
-      card.rel = 'noopener';
+      card.rel = 'noopener noreferrer';
 
       const head = document.createElement('div');
       head.className = 'gh-repo-head';
 
+      const nameWrap = document.createElement('div');
+      nameWrap.className = 'gh-repo-title-wrap';
+
+      const no = document.createElement('span');
+      no.className = 'gh-repo-no';
+      no.textContent = (idx < 9 ? '0' : '') + (idx + 1);
+
       const name = document.createElement('div');
       name.className = 'gh-repo-name';
       name.textContent = r.name;
+
+      nameWrap.appendChild(no);
+      nameWrap.appendChild(name);
 
       const arrow = document.createElement('span');
       arrow.className = 'gh-repo-arrow';
       arrow.setAttribute('aria-hidden', 'true');
       arrow.textContent = '↗';
 
-      head.appendChild(name);
+      head.appendChild(nameWrap);
       head.appendChild(arrow);
 
       const desc = document.createElement('p');
@@ -282,6 +292,13 @@
         st.textContent = '★ ' + r.stars;
         meta.appendChild(st);
       }
+
+      ['tl', 'tr', 'bl', 'br'].forEach(function (pos) {
+        const c = document.createElement('i');
+        c.className = 'cf-c cf-c--' + pos;
+        c.setAttribute('aria-hidden', 'true');
+        card.appendChild(c);
+      });
 
       card.appendChild(head);
       card.appendChild(desc);

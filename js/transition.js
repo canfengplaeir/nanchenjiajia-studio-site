@@ -94,19 +94,19 @@
   /* 各页面按顺序需要的脚本与模块列表 */
   var PAGE_MANIFEST = {
     home: {
-      scripts: ['js/particles.js?v=4', 'js/script.js?v=60'],
+      scripts: ['js/particles.js?v=4', 'js/script.js?v=61'],
       modules: ['particles', 'home']
     },
     studio: {
-      scripts: ['js/particles.js?v=4', 'js/ribbon.js?v=7', 'js/works-list.js?v=3', 'js/works.js?v=10', 'js/studio.js?v=3'],
+      scripts: ['js/particles.js?v=4', 'js/ribbon.js?v=7', 'js/works-list.js?v=3', 'js/works.js?v=11', 'js/studio.js?v=4'],
       modules: ['particles', 'ribbon', 'works', 'studio']
     },
     github: {
-      scripts: ['js/contours.js?v=2', 'js/github.js?v=16', 'js/github-anim.js?v=3'],
+      scripts: ['js/contours.js?v=2', 'js/github.js?v=17', 'js/github-anim.js?v=3'],
       modules: ['contours', 'github', 'githubAnim']
     },
     archive: {
-      scripts: ['js/particles.js?v=4', 'js/archive.js?v=48', 'js/gallery-list.js?v=2', 'js/gallery.js?v=10'],
+      scripts: ['js/particles.js?v=4', 'js/archive.js?v=48', 'js/gallery-list.js?v=2', 'js/gallery.js?v=11'],
       modules: ['particles', 'archive', 'gallery']
     }
   };

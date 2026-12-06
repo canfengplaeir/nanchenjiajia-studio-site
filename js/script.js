@@ -513,12 +513,14 @@ const homeCleanups = [];
   const PEOPLE = [
     {
       name: 'YUNSHANGNANCHEN',
+      file: 'yunshangnanchen.c',
+      langLabel: 'C',
       avatar: rootAsset('avatar-yunshangnanchen.webp'),
       url: 'https://github.com/yunshangnanchen',
       lang: 'c',
       lines: [
         '// YUNSHANGNANCHEN',
-        '// Core team members of the studio.',
+        '// Core team members of DEVCL studio.',
         '// Currently learning Rust to complete low-level development transition from C to Rust.',
         '#include <stdio.h>',
         'int main() {',
@@ -529,12 +531,14 @@ const homeCleanups = [];
     },
     {
       name: 'YUNSHANG · FENG',
+      file: 'feng.py',
+      langLabel: 'PYTHON',
       avatar: rootAsset('avatar-canfengplaeir.webp'),
       url: 'https://github.com/canfengplaeir',
       lang: 'py',
       lines: [
         '# YUNSHANG · FENG',
-        '# Core team members of the studio.',
+        '# Core team members of DEVCL studio.',
         '# Currently learning Rust to complete low-level development transition from C to Rust.',
         'def main() -> int:',
         '\tprint("Hello, World!")',
@@ -545,12 +549,14 @@ const homeCleanups = [];
     },
     {
       name: 'YUNSHANG · ZEIONL',
+      file: 'zeionl.kt',
+      langLabel: 'KOTLIN',
       avatar: rootAsset('avatar-zeionl.webp'),
       url: 'https://github.com/zeionl84',
       lang: 'kt',
       lines: [
         '// YUNSHANGZEIONL',
-        '// Core team members of the studio.',
+        '// Core team members of DEVCL studio.',
         '// Currently learning Kotlin to complete Android app development.',
         '// "Starting late doesn\'t mean it\'s too late."',
         'data class Me(val name: String, val stack: String)',
@@ -678,9 +684,24 @@ const homeCleanups = [];
       .to(avScan,  { opacity: 0, duration: 0.4 }, TOTAL - 0.2);
   }
 
+  const codeFileEl = doc.getElementById('codeFile');
+  const codeLangEl = doc.getElementById('codeLang');
+  const codeIdxEl  = doc.getElementById('codeIdx');
+  const codeTimerFill = doc.getElementById('codeTimerFill');
+  let timerBarTween = null;
+
+  function syncCodeChrome(person, idx) {
+    if (codeFileEl) codeFileEl.textContent = person.file || 'member.txt';
+    if (codeLangEl) codeLangEl.textContent = person.langLabel || '';
+    if (codeIdxEl)  codeIdxEl.textContent  = '0' + (idx + 1) + ' / 0' + PEOPLE.length;
+    if (timerBarTween) { timerBarTween.kill(); timerBarTween = null; }
+    if (codeTimerFill) gsap.set(codeTimerFill, { scaleX: 0 });
+  }
+
   /* 渲染某位成员的完整代码块（.code-body 清空重建） */
   function renderPerson(person) {
     if (!codeBodyEl) return;
+    syncCodeChrome(person, PEOPLE.indexOf(person));
     codeBodyEl.innerHTML = '';
     const lines = [];
     person.lines.forEach(function (raw, i) {
@@ -752,6 +773,9 @@ const homeCleanups = [];
       if (token !== typeToken) return;      // 已被新的打印取代，立刻停
       if (li >= lines.length) {
         playBell();                          // 全部打完，响一声回车铃（叮咚）
+        if (autoAdvance && codeTimerFill && window.gsap) {
+          timerBarTween = gsap.fromTo(codeTimerFill, { scaleX: 0 }, { scaleX: 1, duration: 1.5, ease: 'none' });
+        }
         timer = setTimeout(function () {
           if (token !== typeToken) return;
           if (!autoAdvance) return;          // 用户手动切过 → 停在这位，不再自动轮播
@@ -822,6 +846,8 @@ const homeCleanups = [];
     personIdx = i;
     autoAdvance = false;                    // 无论点哪个，都停止自动轮播（点当前人也停住）
     if (timer) { clearTimeout(timer); timer = null; }
+    if (timerBarTween) { timerBarTween.kill(); timerBarTween = null; }
+    if (codeTimerFill) gsap.set(codeTimerFill, { scaleX: 0 });
     if (changed && typed) {
       typePerson();                         // 切到不同成员才重新打印
     } else {
@@ -868,6 +894,8 @@ const homeCleanups = [];
     typeToken++;
     avatarGen++;
     if (timer) { clearTimeout(timer); timer = null; }
+    if (timerBarTween) { timerBarTween.kill(); timerBarTween = null; }
+    if (codeTimerFill) gsap.set(codeTimerFill, { scaleX: 0 });
     if (printTl) { printTl.kill(); printTl = null; }
     aboutTL.kill();
   });

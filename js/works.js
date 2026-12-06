@@ -225,6 +225,12 @@
 
       fig.appendChild(img);
       fig.appendChild(no);
+      if (title) {
+        var cap = document.createElement('figcaption');
+        cap.className = 'work-cap';
+        cap.textContent = title;
+        fig.appendChild(cap);
+      }
       frag.appendChild(fig);
 
       items.push({
@@ -303,11 +309,28 @@
      · 交互：键盘 Enter/Space/←/→/Esc、滚轮、移动端左右滑动、关闭还焦
      ============================================================ */
   var lightbox = null;
-  var lbTitleEl = null, lbCounterEl = null, lbPreviewEl = null, lbImgEl = null, lbSpinEl = null, lbCloseBtn = null;
+  var lbTitleEl = null, lbCounterEl = null, lbPreviewEl = null, lbImgEl = null, lbSpinEl = null, lbCloseBtn = null, lbZoomBtn = null, lbProgFill = null;
   var lbIdx = -1;
   var lbOpen = false;
+  var lbZoomed = false;
   var lbGen = 0;
   var lastTrigger = null;
+
+  function setZoom(on, originX, originY) {
+    lbZoomed = !!on;
+    if (!lbImgEl) return;
+    lbImgEl.classList.toggle('is-zoomed', lbZoomed);
+    if (lightbox) lightbox.classList.toggle('is-zoomed', lbZoomed);
+    if (lbZoomBtn) {
+      lbZoomBtn.textContent = lbZoomed ? '2×' : '1×';
+      lbZoomBtn.setAttribute('aria-pressed', lbZoomed ? 'true' : 'false');
+    }
+    if (lbZoomed && typeof originX === 'number' && typeof originY === 'number') {
+      lbImgEl.style.transformOrigin = originX.toFixed(1) + '% ' + originY.toFixed(1) + '%';
+    } else if (!lbZoomed) {
+      lbImgEl.style.transformOrigin = '50% 50%';
+    }
+  }
 
   function buildLightbox() {
     if (lightbox) return lightbox;
@@ -325,6 +348,7 @@
           '<span class="work-lb-sub">YUNA ゆうな · ILLUSTRATION</span>' +
         '</div>' +
         '<div class="work-lb-actions">' +
+          '<button type="button" class="work-lb-zoom" id="workLbZoom" aria-label="缩放 1× / 2×" aria-pressed="false" title="点击或按 Z 缩放细节">1×</button>' +
           '<span class="work-lb-counter" id="workLbCounter">01 / 63</span>' +
           '<button type="button" class="work-lb-close" id="workLbClose" aria-label="关闭预览" title="关闭 (Esc)">×</button>' +
         '</div>' +
@@ -333,11 +357,12 @@
         '<button type="button" class="work-lb-nav work-lb-nav--prev" aria-label="上一张" title="上一张 (←)">‹</button>' +
         '<div class="work-lb-frame">' +
           '<img class="work-lb-preview" alt="" aria-hidden="true" />' +
-          '<img class="work-lb-img" alt="" />' +
+          '<img class="work-lb-img" alt="" title="点击放大查看细节" />' +
           '<span class="work-lb-loading" aria-live="polite">LOADING</span>' +
         '</div>' +
         '<button type="button" class="work-lb-nav work-lb-nav--next" aria-label="下一张" title="下一张 (→)">›</button>' +
-      '</div>';
+      '</div>' +
+      '<div class="work-lb-progress" aria-hidden="true"><i></i></div>';
 
     document.body.appendChild(lb);
     lightbox = lb;
@@ -347,8 +372,29 @@
     lbImgEl     = lb.querySelector('.work-lb-img');
     lbSpinEl    = lb.querySelector('.work-lb-loading');
     lbCloseBtn  = lb.querySelector('#workLbClose');
+    lbZoomBtn   = lb.querySelector('#workLbZoom');
+    lbProgFill  = lb.querySelector('.work-lb-progress i');
 
     lbCloseBtn.addEventListener('click', closeLightbox);
+    lbZoomBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setZoom(!lbZoomed, 50, 50);
+    });
+    lbImgEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var r = lbImgEl.getBoundingClientRect();
+      var ox = r.width ? ((e.clientX - r.left) / r.width) * 100 : 50;
+      var oy = r.height ? ((e.clientY - r.top) / r.height) * 100 : 50;
+      setZoom(!lbZoomed, ox, oy);
+    });
+    lb.querySelector('.work-lb-frame').addEventListener('pointermove', function (e) {
+      if (!lbZoomed) return;
+      var r = e.currentTarget.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var ox = Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100));
+      var oy = Math.max(0, Math.min(100, ((e.clientY - r.top) / r.height) * 100));
+      lbImgEl.style.transformOrigin = ox.toFixed(1) + '% ' + oy.toFixed(1) + '%';
+    }, { passive: true });
     lb.querySelector('.work-lb-nav--prev').addEventListener('click', function (e) {
       e.stopPropagation();
       lbNext(-1);
@@ -412,8 +458,12 @@
       lightbox._frameEl.classList.add(dir > 0 ? 'is-slide-next' : 'is-slide-prev');
     }
 
+    setZoom(false);
     lbTitleEl.textContent = it.title || ('作品 ' + it.label);
     lbCounterEl.textContent = pad(lbIdx + 1) + ' / ' + pad(items.length);
+    if (lbProgFill) {
+      lbProgFill.style.transform = 'scaleX(' + ((lbIdx + 1) / Math.max(1, items.length)).toFixed(4) + ')';
+    }
 
     // 缩略图立即占位，避免切图或外链图床加载时黑屏闪烁
     lightbox.classList.add('is-loading');
@@ -453,6 +503,7 @@
   function closeLightbox() {
     if (!lbOpen) return;
     lbGen++;
+    setZoom(false);
     lightbox.classList.remove('is-open', 'is-loading');
     lightbox.setAttribute('aria-hidden', 'true');
     lbOpen = false;
@@ -501,9 +552,12 @@
 
   window.addEventListener('keydown', function (e) {
     if (!lbOpen) return;
-    if (e.key === 'Escape') closeLightbox();
-    else if (e.key === 'ArrowRight') lbNext(1);
+    if (e.key === 'Escape') {
+      if (lbZoomed) setZoom(false);
+      else closeLightbox();
+    } else if (e.key === 'ArrowRight') lbNext(1);
     else if (e.key === 'ArrowLeft') lbNext(-1);
+    else if (e.key === 'z' || e.key === 'Z') setZoom(!lbZoomed, 50, 50);
   }, sigOpt);
 
   /* ---------- 视口变化：重排 ---------- */

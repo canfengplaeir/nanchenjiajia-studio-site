@@ -123,6 +123,7 @@
       note: note,
       playing: state === 'playing',
       loading: state === 'loading',
+      muted: !!audio.muted,
       currentTime: pos,
       duration: dur,
       paused: audio.paused
@@ -153,7 +154,8 @@
         t: isFinite(audio.currentTime) ? audio.currentTime : 0,
         at: Date.now(),
         playing: isPlay,
-        userPaused: userPaused
+        userPaused: userPaused,
+        muted: !!audio.muted
       }));
     } catch (e) {}
   }
@@ -337,6 +339,16 @@
     play(nextKey);
   }
 
+  function setMuted(flag) {
+    audio.muted = !!flag;
+    saveSession();
+    emit('state');
+  }
+
+  function toggleMute() {
+    setMuted(!audio.muted);
+  }
+
   function seekRatio(ratio) {
     ratio = Math.min(1, Math.max(0, ratio));
     var dur = isFinite(audio.duration) ? audio.duration : 0;
@@ -394,6 +406,7 @@
     if (saved) {
       currentKey = saved.key;
       userPaused = !!saved.userPaused;
+      if (typeof saved.muted === 'boolean') audio.muted = saved.muted;
       applyTrackSource(currentKey, false);
 
       var gap = saved.playing ? Math.min(2.5, Math.max(0, (Date.now() - (saved.at || Date.now())) / 1000)) : 0;
@@ -434,6 +447,9 @@
     toggle: toggle,
     next: function () { step(1); },
     prev: function () { step(-1); },
+    setMuted: setMuted,
+    toggleMute: toggleMute,
+    isMuted: function () { return !!audio.muted; },
     seekRatio: seekRatio,
     getState: getSnapshot,
     isPlaying: function () { return state === 'playing' || !audio.paused; },

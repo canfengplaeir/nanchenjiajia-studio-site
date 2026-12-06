@@ -3,17 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>STUDIO — 南辰佳佳</title>
-  <meta name="description" content="NANCHEN JIAJIA STUDIO 音乐收藏与插画作品墙：在线播放、实时频谱与高清灯箱画册。" />
-  <meta property="og:title" content="STUDIO — 南辰佳佳" />
-  <meta property="og:description" content="精选曲目播放与 YUNA ゆうな 插画作品墙。" />
+  <title>STUDIO — DEVCL</title>
+  <meta name="description" content="DEVCL（devcl.top）STUDIO 音乐收藏与插画作品墙：在线播放、实时频谱与高清缩放灯箱画册。" />
+  <link rel="canonical" href="https://devcl.top/studio.html" />
+  <meta property="og:site_name" content="DEVCL" />
+  <meta property="og:title" content="STUDIO — DEVCL" />
+  <meta property="og:description" content="12 首精选曲目播放与 YUNA ゆうな 插画作品墙。" />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://devcl.top/studio.html" />
+  <meta property="og:image" content="https://devcl.top/assets/j_m_DVSP-0160.webp" />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
-  <link rel="stylesheet" href="css/style.css?v=122" />
-  <!-- 同步执行：上一页点了站内链接时，新页面第一帧就用黑幕盖住，避免闪白 -->
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/space-grotesk-400.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/jetbrains-mono-400.woff2" crossorigin />
+  <link rel="stylesheet" href="css/style.css?v=124" />
   <script>
     try {
+      document.documentElement.classList.add('js-on');
       if (sessionStorage.getItem('ncj:leaving') === '1') {
         document.documentElement.classList.add('veil-on');
       }
@@ -22,14 +28,14 @@
 </head>
 <body>
 
-  <!-- 页面转场黑幕（默认透明，由 transition.js 控制） -->
+  <div class="grain-overlay" aria-hidden="true"></div>
   <div class="page-veil" id="pageVeil" aria-hidden="true"></div>
 
   <!-- 顶部菜单栏（与主页一致，STUDIO 为当前页） -->
   <header class="navbar" id="navbar">
-    <a class="brand" href="github.html" aria-label="前往 GITHUB">NANCHEN JIAJIA</a>
-    <a class="logo" href="archive.html" aria-label="ARCHIVE">
-      <img src="assets/logo.svg" alt="NanchenJiaJia Logo" />
+    <a class="brand" href="index.html" aria-label="返回 DEVCL 首页">DEVCL</a>
+    <a class="logo" href="archive.html" aria-label="DEVCL ARCHIVE">
+      <img src="assets/logo.svg" alt="DEVCL Logo" />
     </a>
     <nav class="menu" id="siteMenu">
       <a href="index.html"><span>HOME</span></a>
@@ -45,150 +51,161 @@
 
   <!-- 主体：专辑页面 -->
   <div id="pjaxRoot" data-page="studio">
-  <main class="music-page">
-    <section class="album">
-      <div class="album-left">
-        <div class="album-cover">
-          <img src="assets/j_m_DVSP-0160.webp" data-ncj-asset="root:j_m_DVSP-0160.webp" alt="Everything — album cover" decoding="async" />
-        </div>
-        <div class="album-meta">
-          <div class="meta-head">
-            <span class="meta-name">Everything</span>
-            <span class="meta-price">Price: 1100YEN</span>
+    <main class="music-page">
+      <section class="album">
+        <div class="album-left">
+          <div class="album-cover">
+            <img src="assets/j_m_DVSP-0160.webp" data-ncj-asset="root:j_m_DVSP-0160.webp" alt="Everything — album cover" decoding="async" />
           </div>
-          <dl class="meta-list">
-            <div class="meta-row"><dt>Model Number</dt><dd>DVSP-0160</dd></div>
-            <div class="meta-row"><dt>Release Date</dt><dd>2016/10/30</dd></div>
-            <div class="meta-row"><dt>Illustrator</dt><dd>iraLION</dd></div>
-            <div class="meta-row"><dt>Designer</dt><dd>Tsukishiro Hikari</dd></div>
-            <div class="meta-row"><dt>Mastering</dt><dd>Ian Jones</dd></div>
-            <div class="meta-row meta-note"><dd>This is an album I really like<br>If someone gives it to me, I would be very happy.</dd></div>
-          </dl>
+          <div class="album-meta">
+            <div class="meta-head">
+              <span class="meta-name">Everything</span>
+              <span class="meta-price">Price: 1100YEN</span>
+            </div>
+            <dl class="meta-list">
+              <div class="meta-row"><dt>Model Number</dt><dd>DVSP-0160</dd></div>
+              <div class="meta-row"><dt>Release Date</dt><dd>2016/10/30</dd></div>
+              <div class="meta-row"><dt>Illustrator</dt><dd>iraLION</dd></div>
+              <div class="meta-row"><dt>Designer</dt><dd>Tsukishiro Hikari</dd></div>
+              <div class="meta-row"><dt>Mastering</dt><dd>Ian Jones</dd></div>
+              <div class="meta-row meta-note"><dd>This is an album I really like<br>If someone gives it to me, I would be very happy.</dd></div>
+            </dl>
 
-          <!-- 封面文字下方的直线音频条：点击播放/暂停，拖拽进度，支持前后切歌 -->
-          <div class="soundbar" id="soundbar" role="button" tabindex="0"
-               aria-label="Mirror 播放 / 暂停" aria-pressed="false" data-state="idle">
-            <canvas class="sb-spectrum" id="sbSpectrum" aria-hidden="true"></canvas>
-            <span class="sb-line"><span class="sb-fill" id="sbFill"></span><span class="sb-knob" id="sbKnob"></span></span>
-            <span class="sb-info">
-              <span class="sb-title" id="sbTitle">Mirror — HoneyComeBear</span>
-              <span class="sb-right">
-                <button type="button" class="sb-step" id="sbPrev" aria-label="上一首" title="上一首">‹</button>
-                <span class="sb-icon" id="sbIcon" aria-hidden="true">▶</span>
-                <button type="button" class="sb-step" id="sbNext" aria-label="下一首" title="下一首">›</button>
-                <span class="sb-time" id="sbTime">00:00 / 00:00</span>
+            <!-- 封面文字下方的直线音频条：点击播放/暂停，拖拽进度，支持切歌与静音 -->
+            <div class="soundbar" id="soundbar" role="button" tabindex="0"
+                 aria-label="音频播放 / 暂停" aria-pressed="false" data-state="idle">
+              <canvas class="sb-spectrum" id="sbSpectrum" aria-hidden="true"></canvas>
+              <span class="sb-line"><span class="sb-fill" id="sbFill"></span><span class="sb-knob" id="sbKnob"></span></span>
+              <span class="sb-info">
+                <span class="sb-title" id="sbTitle">Mirror — HoneyComeBear</span>
+                <span class="sb-right">
+                  <button type="button" class="sb-step" id="sbPrev" aria-label="上一首" title="上一首">‹</button>
+                  <span class="sb-icon" id="sbIcon" aria-hidden="true">▶</span>
+                  <button type="button" class="sb-step" id="sbNext" aria-label="下一首" title="下一首">›</button>
+                  <button type="button" class="sb-mute" id="sbMute" aria-label="静音切换" aria-pressed="false" title="静音 / 取消静音">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path class="sb-vol-body" d="M2.5 6.2H5l3.2-2.7v9L5 9.8H2.5z" />
+                      <path class="sb-vol-wave" d="M10.8 5.6a3.4 3.4 0 0 1 0 4.8M12.6 3.8a5.8 5.8 0 0 1 0 8.4" />
+                      <path class="sb-vol-x" d="M10.8 6l3.4 4M14.2 6l-3.4 4" />
+                    </svg>
+                  </button>
+                  <span class="sb-time" id="sbTime">00:00 / 00:00</span>
+                </span>
               </span>
-            </span>
+            </div>
           </div>
         </div>
-      </div>
-      <div class="album-info">
-        <header class="album-head">
-          <h1 class="album-title">Music</h1>
-          <p class="album-sub">Tweet</p>
-        </header>
+        <div class="album-info">
+          <header class="album-head">
+            <p class="album-kicker">SECTION 03 &nbsp;/&nbsp; SOUNDTRACK</p>
+            <h1 class="album-title">Music</h1>
+            <p class="album-sub">DEVCL SELECTION</p>
+          </header>
 
-        <ol class="tracks">
-          <li class="track track-mirror" data-play="mirror" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 Mirror"><span class="t-no">01</span><span class="t-title">Mirror</span><span class="t-artist">HoneyComeBear</span></li>
-          <li class="track track-soda" data-play="soda" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 SODA"><span class="t-no">02</span><span class="t-title">SODA</span><span class="t-artist">ちびた, そらいろくらぶ</span></li>
-          <li class="track track-h" data-play="h" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 h"><span class="t-no">03</span><span class="t-title">h</span><span class="t-artist">月代 彩</span></li>
-          <li class="track track-rainbow" data-play="rainbow" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 Rainbow"><span class="t-no">04</span><span class="t-title">Rainbow</span><span class="t-artist">月代 彩</span></li>
-          <li class="track track-illumi" data-play="illumi" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 Illumi"><span class="t-no">05</span><span class="t-title">Illumi</span><span class="t-artist">月代 彩</span></li>
-          <li class="track track-featherfall" data-play="featherfall" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 Featherfall"><span class="t-no">06</span><span class="t-title">Featherfall</span><span class="t-artist">Aaron Cherof, Minecraft</span></li>
-          <li class="track track-entorevolution" data-play="entorevolution" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 Entorevolution"><span class="t-no">07</span><span class="t-title">Entorevolution</span><span class="t-artist">Bernis</span></li>
-          <li class="track track-blumepopo" data-play="blumepopo" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 彼方高さから躰放ったあなた"><span class="t-no">08</span><span class="t-title">彼方高さから躰放ったあなた</span><span class="t-artist">Blume popo</span></li>
-          <li class="track track-timetolove" data-play="timetolove" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 Time To Love"><span class="t-no">09</span><span class="t-title">Time To Love</span><span class="t-artist">October</span></li>
-          <li class="track track-everlasting" data-play="everlasting" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 Everlasting Truth -band ver-"><span class="t-no">10</span><span class="t-title">Everlasting Truth -band ver-</span><span class="t-artist">re:plus</span></li>
-          <li class="track track-yorushika" data-play="yorushika" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 森の教会"><span class="t-no">11</span><span class="t-title">森の教会</span><span class="t-artist">ヨルシカ</span></li>
-          <li class="track track-rakka" data-play="rakka" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 落花"><span class="t-no">12</span><span class="t-title">落花</span><span class="t-artist">n-buna</span></li>
-        </ol>
+          <ol class="tracks">
+            <li class="track track-mirror" data-play="mirror" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 Mirror"><span class="t-no">01</span><span class="t-title">Mirror</span><span class="t-artist">HoneyComeBear</span></li>
+            <li class="track track-soda" data-play="soda" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 SODA"><span class="t-no">02</span><span class="t-title">SODA</span><span class="t-artist">ちびた, そらいろくらぶ</span></li>
+            <li class="track track-h" data-play="h" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 h"><span class="t-no">03</span><span class="t-title">h</span><span class="t-artist">月代 彩</span></li>
+            <li class="track track-rainbow" data-play="rainbow" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 Rainbow"><span class="t-no">04</span><span class="t-title">Rainbow</span><span class="t-artist">月代 彩</span></li>
+            <li class="track track-illumi" data-play="illumi" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 Illumi"><span class="t-no">05</span><span class="t-title">Illumi</span><span class="t-artist">月代 彩</span></li>
+            <li class="track track-featherfall" data-play="featherfall" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 Featherfall"><span class="t-no">06</span><span class="t-title">Featherfall</span><span class="t-artist">Aaron Cherof, Minecraft</span></li>
+            <li class="track track-entorevolution" data-play="entorevolution" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 Entorevolution"><span class="t-no">07</span><span class="t-title">Entorevolution</span><span class="t-artist">Bernis</span></li>
+            <li class="track track-blumepopo" data-play="blumepopo" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 彼方高さから躰放ったあなた"><span class="t-no">08</span><span class="t-title">彼方高さから躰放ったあなた</span><span class="t-artist">Blume popo</span></li>
+            <li class="track track-timetolove" data-play="timetolove" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 Time To Love"><span class="t-no">09</span><span class="t-title">Time To Love</span><span class="t-artist">October</span></li>
+            <li class="track track-everlasting" data-play="everlasting" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 Everlasting Truth -band ver-"><span class="t-no">10</span><span class="t-title">Everlasting Truth -band ver-</span><span class="t-artist">re:plus</span></li>
+            <li class="track track-yorushika" data-play="yorushika" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 森の教会"><span class="t-no">11</span><span class="t-title">森の教会</span><span class="t-artist">ヨルシカ</span></li>
+            <li class="track track-rakka" data-play="rakka" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 落花"><span class="t-no">12</span><span class="t-title">落花</span><span class="t-artist">n-buna</span></li>
+          </ol>
+        </div>
+      </section>
+    </main>
+
+    <!-- 封面花带：两条斜向长条，从页面两侧伸入，交叉成不规则的 X -->
+    <section class="cover-x" aria-hidden="true"
+             data-covers="assets/covers/" data-cover-count="48" data-per-band="24" data-ext="webp">
+      <div class="cx-band cx-band--a">
+        <div class="cx-track"></div>
+      </div>
+      <div class="cx-band cx-band--b">
+        <div class="cx-track"></div>
       </div>
     </section>
-  </main>
 
-  <!-- 封面花带：两条斜向长条，从页面两侧伸入，交叉成不规则的 X -->
-  <section class="cover-x" aria-hidden="true"
-           data-covers="assets/covers/" data-cover-count="48" data-per-band="24" data-ext="webp">
-    <div class="cx-band cx-band--a">
-      <div class="cx-track"></div>
-    </div>
-    <div class="cx-band cx-band--b">
-      <div class="cx-track"></div>
-    </div>
-  </section>
-
-  <!-- 作品画廊：花带下方，按原始宽高比排瀑布流 -->
-  <section class="works" id="works" aria-labelledby="worksTitle"
-           data-works="assets/works-thumb/" data-work-count="63" data-ext="webp">
-    <div class="works-head">
-      <span class="works-title" id="worksTitle">YUNA ゆうな</span>
-      <span class="works-sub">Excellent illustration</span>
-      <button type="button" class="works-shuffle" id="worksShuffle" aria-label="重新随机排列作品">SHUFFLE ↻</button>
-      <span class="works-count" id="worksCount">63</span>
-    </div>
-    <div class="works-grid" id="worksGrid"></div>
-  </section>
-
-  <footer class="footer--links">
-    <div class="fl-band">
-      <div class="fl-head">
-        <span class="fl-title">友情链接</span>
-        <span class="fl-sub">FRIEND LINKS</span>
-        <span class="fl-count">18</span>
+    <!-- 作品画廊：花带下方，按原始宽高比排瀑布流 -->
+    <section class="works" id="works" aria-labelledby="worksTitle"
+             data-works="assets/works-thumb/" data-work-count="63" data-ext="webp">
+      <div class="works-head">
+        <span class="works-kicker">04 /</span>
+        <span class="works-title" id="worksTitle">YUNA ゆうな</span>
+        <span class="works-sub">Excellent illustration</span>
+        <button type="button" class="works-shuffle" id="worksShuffle" aria-label="重新随机排列作品">SHUFFLE ↻</button>
+        <span class="works-count" id="worksCount">63</span>
       </div>
-      <nav class="fl-grid" aria-label="友情链接">
-        <div class="fl-col">
-          <span class="fl-col-title">Coding</span>
-          <a class="fl-link" href="https://github.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">GitHub</span></a>
-          <a class="fl-link" href="https://gitee.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">Gitee</span></a>
-          <a class="fl-link" href="https://leetcode.cn/" target="_blank" rel="noopener noreferrer"><span class="fl-name">LeetCode.cn</span></a>
-          <a class="fl-link" href="https://leetcode.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">LeetCode</span></a>
-          <a class="fl-link" href="https://www.runoob.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">菜鸟教程</span></a>
-        </div>
-        <div class="fl-col">
-          <span class="fl-col-title">Tools</span>
-          <a class="fl-link" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">ChatGPT</span></a>
-          <a class="fl-link" href="https://claude.ai/" target="_blank" rel="noopener noreferrer"><span class="fl-name">Claude</span></a>
-          <a class="fl-link" href="https://chat.deepseek.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">DeepSeek</span></a>
-          <a class="fl-link" href="https://www.workbuddy.cn/" target="_blank" rel="noopener noreferrer"><span class="fl-name">WorkBuddy</span></a>
-          <a class="fl-link" href="https://grok.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">Grok</span></a>
-        </div>
-        <div class="fl-col">
-          <span class="fl-col-title">Resources</span>
-          <a class="fl-link" href="https://www.qijishow.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">奇迹秀</span></a>
-          <a class="fl-link" href="https://www.iconfont.cn/" target="_blank" rel="noopener noreferrer"><span class="fl-name">iconfont</span></a>
-          <a class="fl-link" href="https://www.pexels.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">Pexels</span></a>
-        </div>
-        <div class="fl-col">
-          <span class="fl-col-title">Learn</span>
-          <a class="fl-link" href="https://developer.mozilla.org/" target="_blank" rel="noopener noreferrer"><span class="fl-name">MDN Web Docs</span></a>
-          <a class="fl-link" href="https://www.freecodecamp.org/" target="_blank" rel="noopener noreferrer"><span class="fl-name">freeCodeCamp</span></a>
-          <a class="fl-link" href="https://www.w3schools.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">W3Schools</span></a>
-          <a class="fl-link" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">YouTube</span></a>
-          <a class="fl-link" href="https://www.bilibili.tv/" target="_blank" rel="noopener noreferrer"><span class="fl-name">bilibili 国际版</span></a>
-        </div>
-      </nav>
-    </div>
-    <div class="fl-copy">© 2026 YUNSHANGNANCHEN</div>
-  </footer>
+      <div class="works-grid" id="worksGrid"></div>
+    </section>
 
-  <!-- 与主页同一套漂浮粒子 -->
-  <canvas class="bg-particles" id="bgParticles" aria-hidden="true"></canvas>
+    <footer class="footer--links">
+      <div class="fl-band">
+        <div class="fl-head">
+          <span class="fl-title">友情链接</span>
+          <span class="fl-sub">FRIEND LINKS</span>
+          <span class="fl-count">18</span>
+        </div>
+        <nav class="fl-grid" aria-label="友情链接">
+          <div class="fl-col">
+            <span class="fl-col-title">Coding</span>
+            <a class="fl-link" href="https://github.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">GitHub</span></a>
+            <a class="fl-link" href="https://gitee.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">Gitee</span></a>
+            <a class="fl-link" href="https://leetcode.cn/" target="_blank" rel="noopener noreferrer"><span class="fl-name">LeetCode.cn</span></a>
+            <a class="fl-link" href="https://leetcode.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">LeetCode</span></a>
+            <a class="fl-link" href="https://www.runoob.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">菜鸟教程</span></a>
+          </div>
+          <div class="fl-col">
+            <span class="fl-col-title">Tools</span>
+            <a class="fl-link" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">ChatGPT</span></a>
+            <a class="fl-link" href="https://claude.ai/" target="_blank" rel="noopener noreferrer"><span class="fl-name">Claude</span></a>
+            <a class="fl-link" href="https://chat.deepseek.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">DeepSeek</span></a>
+            <a class="fl-link" href="https://www.workbuddy.cn/" target="_blank" rel="noopener noreferrer"><span class="fl-name">WorkBuddy</span></a>
+            <a class="fl-link" href="https://grok.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">Grok</span></a>
+          </div>
+          <div class="fl-col">
+            <span class="fl-col-title">Resources</span>
+            <a class="fl-link" href="https://www.qijishow.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">奇迹秀</span></a>
+            <a class="fl-link" href="https://www.iconfont.cn/" target="_blank" rel="noopener noreferrer"><span class="fl-name">iconfont</span></a>
+            <a class="fl-link" href="https://www.pexels.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">Pexels</span></a>
+          </div>
+          <div class="fl-col">
+            <span class="fl-col-title">Learn</span>
+            <a class="fl-link" href="https://developer.mozilla.org/" target="_blank" rel="noopener noreferrer"><span class="fl-name">MDN Web Docs</span></a>
+            <a class="fl-link" href="https://www.freecodecamp.org/" target="_blank" rel="noopener noreferrer"><span class="fl-name">freeCodeCamp</span></a>
+            <a class="fl-link" href="https://www.w3schools.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">W3Schools</span></a>
+            <a class="fl-link" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">YouTube</span></a>
+            <a class="fl-link" href="https://www.bilibili.tv/" target="_blank" rel="noopener noreferrer"><span class="fl-name">bilibili 国际版</span></a>
+          </div>
+        </nav>
+      </div>
+      <div class="fl-copy">© 2026 DEVCL · DEVCL.TOP</div>
+    </footer>
+
+    <!-- 与主页同一套漂浮粒子 -->
+    <canvas class="bg-particles" id="bgParticles" aria-hidden="true"></canvas>
   </div>
+
+  <button type="button" class="back-top" id="backTop" aria-label="返回顶部" title="返回顶部">↑</button>
 
   <script src="vendor/gsap.min.js"></script>
   <script src="vendor/ScrollTrigger.min.js"></script>
   <script src="js/media-config.js?v=2"></script>
   <script src="js/typewriter-sfx.js?v=1"></script>
-  <script src="js/audio-engine.js?v=1"></script>
-  <script src="js/transition.js?v=3"></script>
-  <script src="js/nav.js?v=3"></script>
+  <script src="js/audio-engine.js?v=2"></script>
+  <script src="js/transition.js?v=4"></script>
+  <script src="js/nav.js?v=4"></script>
   <script src="js/bgm.js?v=12"></script>
   <script src="js/particles.js?v=4"></script>
   <script src="js/ribbon.js?v=7"></script>
   <script src="js/works-list.js?v=3"></script>
-  <script src="js/works.js?v=10"></script>
-  <script src="js/studio.js?v=3"></script>
-  <script src="js/motion.js?v=2"></script>
+  <script src="js/works.js?v=11"></script>
+  <script src="js/studio.js?v=4"></script>
+  <script src="js/motion.js?v=3"></script>
 </body>
 </html>

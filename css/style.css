@@ -1,10 +1,43 @@
-/* ============ 黑白极简漫画风 ============ */
+/* ============ 自托管轻量开源字体（Space Grotesk + JetBrains Mono，共 68KB） ============ */
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("../assets/fonts/space-grotesk-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("../assets/fonts/space-grotesk-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../assets/fonts/jetbrains-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../assets/fonts/jetbrains-mono-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ============ 黑白极简漫画风 · DEVCL ============ */
 :root {
   --black: #000000;          /* 纯黑底 */
   --black-soft: #0b0b0b;     /* 内容区底 */
   --white: #ffffff;          /* 主线稿白 */
   --white-dim: #b3b3b3;      /* 次级灰白 */
   --line: rgba(255, 255, 255, 0.16);
+  --font-display: "Space Grotesk", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", "Menlo", "Consolas", "Courier New", monospace;
+  --font-serif-cn: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -14,9 +47,20 @@ html { scroll-behavior: smooth; }
 body {
   background: var(--black);
   color: var(--white);
-  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  font-family: var(--font-display);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* 全站静态胶片纸墨微纹理：纯内联 SVG feTurbulence，零请求零耗电，赋予纯黑画册纸质感 */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9980;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
 }
 
 ::selection {
@@ -155,13 +199,15 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
 .brand {
   justify-self: start;
   color: var(--white);
+  font-family: var(--font-display);
   font-size: 13px;
-  letter-spacing: 2px;
+  font-weight: 500;
+  letter-spacing: 4px;
   text-decoration: none;
   text-transform: uppercase;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.2s ease, letter-spacing 0.3s ease;
 }
-.brand:hover { opacity: 0.72; }
+.brand:hover { opacity: 0.78; letter-spacing: 5px; }
 
 /* 顶部居中的 logo（高度与状态栏文字一致）
    职责分离：父层 <a> 负责悬浮的位移/缩放（纯 CSS），
@@ -508,18 +554,49 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   transform: translate(0, 0);
 }
 
+/* 首屏暗角电影衬底：让浅色画幅区域的引语和角标始终清晰克制 */
+.hero-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0) 24%, rgba(0, 0, 0, 0) 64%, rgba(0, 0, 0, 0.76) 100%);
+}
+
+/* 首屏左右极简出版角标 */
+.hero-tag {
+  position: absolute;
+  bottom: 28px;
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: rgba(255, 255, 255, 0.44);
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.hero-tag--l { left: 28px; }
+.hero-tag--r { right: 28px; }
+
 .hero-caption {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 15%;
+  padding: 0 24px;
   text-align: center;
   white-space: nowrap;
-  font-size: 14px;
-  letter-spacing: 6px;
-  color: var(--white-dim);
-  text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+  font-family: var(--font-serif-cn);
+  font-size: clamp(14px, 1.35vw, 17px);
+  letter-spacing: 0.38em;
+  color: rgba(255, 255, 255, 0.90);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.92);
   transition: opacity 0.3s ease;
+}
+
+@media (max-width: 720px) {
+  .hero-tag { display: none; }
+  .hero-caption { white-space: normal; letter-spacing: 0.24em; font-size: 13px; }
 }
 
 .scroll-hint {
@@ -658,15 +735,189 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   flex-direction: column;
 }
 
-/* ---- 代码风格的「关于我」：行号 | 内容，无外框窗口 ---- */
+/* ---- 通用策展分区标头（02 / 05）与四角线稿锚点 ---- */
+.sec-kicker-bar {
+  width: 100%;
+  max-width: 906px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+}
+.sec-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.44);
+}
+.sec-kicker-tag {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.28);
+}
+
+.corner-frame {
+  position: relative;
+}
+.cf-c {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-color: rgba(255, 255, 255, 0.28);
+  border-style: solid;
+  border-width: 0;
+  pointer-events: none;
+  z-index: 4;
+  transition: border-color 0.32s ease, transform 0.36s cubic-bezier(.16, 1, .3, 1);
+}
+.cf-c--tl { top: 4px; left: 4px; border-top-width: 1px; border-left-width: 1px; }
+.cf-c--tr { top: 4px; right: 4px; border-top-width: 1px; border-right-width: 1px; }
+.cf-c--bl { bottom: 4px; left: 4px; border-bottom-width: 1px; border-left-width: 1px; }
+.cf-c--br { bottom: 4px; right: 4px; border-bottom-width: 1px; border-right-width: 1px; }
+.corner-frame:hover .cf-c {
+  border-color: rgba(255, 255, 255, 0.85);
+}
+
+/* ---- 代码风格的「关于我」：带极简文件名顶栏 + 轮播进度细线 ---- */
 .code-block {
-  font-family: 'SF Mono', 'Menlo', 'Consolas', 'Courier New', monospace;
-  font-size: 16px;
-  line-height: 1.55;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 1.52;
   flex: 1 1 auto;          /* 撑满 .about-text 的整高 */
   min-height: 0;
   display: flex;
   flex-direction: column;
+}
+.code-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 0 9px 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 10px;
+  letter-spacing: 1.8px;
+  color: rgba(255, 255, 255, 0.56);
+}
+.code-file {
+  color: rgba(255, 255, 255, 0.82);
+}
+.code-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.code-lang {
+  padding: 1px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.62);
+}
+.code-idx {
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.42);
+}
+.code-timer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  overflow: hidden;
+}
+.code-timer i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.78);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* ---- 首页底部三栏站内策展目录 ---- */
+.home-index {
+  width: 100%;
+  max-width: 906px;
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.hi-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(11, 11, 11, 0.72);
+  text-decoration: none;
+  color: inherit;
+  overflow: hidden;
+  transition: border-color 0.3s ease, background-color 0.3s ease,
+              transform 0.38s cubic-bezier(.16, 1, .3, 1);
+}
+.hi-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(240px circle at var(--sx, 50%) var(--sy, 50%),
+              rgba(255, 255, 255, 0.08), transparent 64%);
+  transition: opacity 0.32s ease;
+}
+.hi-card:hover {
+  border-color: rgba(255, 255, 255, 0.42);
+  background: rgba(18, 18, 18, 0.88);
+  transform: translateY(-3px);
+}
+.hi-card:hover::after { opacity: 1; }
+.hi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.hi-no {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 2.4px;
+  color: rgba(255, 255, 255, 0.38);
+}
+.hi-arrow {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.36);
+  transition: color 0.24s ease, transform 0.28s cubic-bezier(.16, 1, .3, 1);
+}
+.hi-card:hover .hi-arrow {
+  color: var(--white);
+  transform: translate(2px, -2px);
+}
+.hi-name {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 4px;
+  color: var(--white);
+}
+.hi-desc {
+  font-size: 11px;
+  letter-spacing: 0.6px;
+  color: rgba(255, 255, 255, 0.48);
+}
+@media (max-width: 720px) {
+  .home-index { grid-template-columns: 1fr; gap: 12px; }
+  .sec-kicker-bar { margin-bottom: 6px; }
 }
 
 /* ---- 两位成员切换器：两个横杠，居中排布在头像+介绍的正下方 ---- */
@@ -1061,6 +1312,28 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   color: var(--white);
 }
 .sb-step:active { transform: scale(0.88); }
+.sb-mute {
+  border: 0;
+  background: none;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.48);
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+.sb-mute svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+.sb-mute .sb-vol-x { display: none; }
+.sb-mute.is-muted { color: rgba(255, 255, 255, 0.34); }
+.sb-mute.is-muted .sb-vol-wave { display: none; }
+.sb-mute.is-muted .sb-vol-x { display: block; }
+.sb-mute:hover,
+.sb-mute:focus-visible { color: var(--white); }
 .sb-icon {
   width: 12px;
   text-align: center;
@@ -1081,6 +1354,7 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   100% { transform: scale(1);   opacity: 1; }
 }
 .sb-time {
+  font-family: var(--font-mono);
   letter-spacing: 1px;
   font-variant-numeric: tabular-nums;
 }
@@ -1193,12 +1467,20 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   display: flex;
   flex-direction: column;         /* 让列表纵向撑满，底部与左列对齐 */
 }
+.album-kicker {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 4px;
+  color: rgba(255, 255, 255, 0.38);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
 .album-title {
-  /* 行盒顶到大写字母顶还有约 0.275em 空白，上移这一截，封面顶边才与
-     Everything 的字形顶边真正齐平；等量 margin-bottom 把后续内容顶回原位 */
-  margin: -0.275em 0 0.275em;
+  margin: 0;
+  font-family: var(--font-display);
   font-size: 40px;
   font-weight: 400;
+  line-height: 1;
   letter-spacing: 6px;
   color: var(--white);
   text-transform: uppercase;
@@ -1295,8 +1577,8 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   50%      { opacity: 1;    transform: scale(1.15); }
 }
 .t-no {
-  font-family: 'SF Mono', 'Menlo', 'Consolas', 'Courier New', monospace;
-  font-size: 13px;
+  font-family: var(--font-mono);
+  font-size: 12px;
   letter-spacing: 1px;
   color: var(--white-dim);
   transition: color 0.24s ease;
@@ -1448,19 +1730,45 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   }
 }
 
-/* ---- 左中：头像 + 名字 ---- */
-.gh-avatar {
+.gh-kicker-bar {
+  max-width: 100%;
+  margin-bottom: 36px;
+}
+
+/* ---- 左中：头像 + 极细同心轨环 + 名字 ---- */
+.gh-avatar-wrap {
+  position: relative;
   width: 176px;
   height: 176px;
+  margin-bottom: 26px;
+}
+.gh-avatar-ring {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.20);
+  pointer-events: none;
+  animation: ghRingSpin 34s linear infinite;
+  transition: border-color 0.35s ease;
+}
+.gh-avatar-wrap:hover .gh-avatar-ring {
+  border-color: rgba(255, 255, 255, 0.48);
+}
+@keyframes ghRingSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.gh-avatar {
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   display: block;
   object-fit: cover;
   border: 1px solid var(--line);
   background: #111;
-  margin-bottom: 26px;
   transition: border-color 0.35s ease, box-shadow 0.45s ease, transform 0.45s cubic-bezier(.16, 1, .3, 1);
 }
-.gh-avatar:hover {
+.gh-avatar-wrap:hover .gh-avatar {
   border-color: rgba(255, 255, 255, 0.46);
   box-shadow: 0 0 28px rgba(255, 255, 255, 0.10);
   transform: scale(1.025);
@@ -1526,7 +1834,12 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   margin-bottom: 16px;
 }
 
-.gh-graph-head strong { color: var(--white); font-weight: 400; }
+.gh-graph-head strong {
+  font-family: var(--font-mono);
+  color: var(--white);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
 
 /* 贡献图随卡片宽度自适应缩放（SVG 等比缩放），不再出现横向滚动条 */
 .gh-graph-scroll { overflow: hidden; }
@@ -1668,8 +1981,30 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   gap: 12px;
 }
 
+.gh-repo-title-wrap {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.gh-repo-no {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: rgba(255, 255, 255, 0.34);
+  transition: color 0.25s ease;
+}
+
+.gh-repo:hover .gh-repo-no {
+  color: rgba(255, 255, 255, 0.78);
+}
+
 .gh-repo-name {
+  font-family: var(--font-display);
   font-size: 15px;
+  font-weight: 500;
   letter-spacing: 1px;
   color: var(--white);
 }
@@ -1813,6 +2148,7 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
     transform: scaleX(0);
     transform-origin: left center;
   }
+  .gh-avatar-wrap { width: 108px; height: 108px; }
   .gh-avatar { width: 108px; height: 108px; }
   .gh-graph-wrap { padding: 18px 16px 14px; }
   .gh-graph { --cell: 5px; --gap: 1px; }   /* 窄屏缩小单元格，本地兜底图也能装下不溢出 */
@@ -1840,7 +2176,14 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   margin-bottom: 18px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.10);
 }
+.works-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.36);
+}
 .works-title {
+  font-family: var(--font-display);
   font-size: 12px;
   letter-spacing: 6px;
   color: var(--white);
@@ -1936,17 +2279,44 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
 .work-no {
   position: absolute;
   right: 8px;
-  bottom: 6px;
+  bottom: 7px;
+  z-index: 2;
+  font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 1.5px;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.72);
   font-variant-numeric: tabular-nums;
   opacity: 0;
   transform: translateY(4px);
-  transition: opacity 0.36s ease, transform 0.36s cubic-bezier(.16, 1, .3, 1);
+  transition: opacity 0.34s ease, transform 0.34s cubic-bezier(.16, 1, .3, 1);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
 }
-.work:hover .work-no { opacity: 1; transform: translateY(0); }
+.work-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  padding: 22px 32px 7px 9px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0) 100%);
+  color: rgba(255, 255, 255, 0.90);
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateY(5px);
+  pointer-events: none;
+  transition: opacity 0.32s ease, transform 0.34s cubic-bezier(.16, 1, .3, 1);
+}
+.work:hover .work-no,
+.work:focus-visible .work-no,
+.work:hover .work-cap,
+.work:focus-visible .work-cap {
+  opacity: 1;
+  transform: translateY(0);
+}
 
 /* 入场：逐块上浮。is-js 由 works.js 注入内容后加上，
    万一脚本没跑，图片也不会永远停在隐形状态 */
@@ -2533,8 +2903,26 @@ html:not(.js-on) .arc-ch { opacity: 1; }
   align-items: center;
   gap: 16px;
 }
+.work-lb-zoom {
+  padding: 4px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.68);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+.work-lb-zoom:hover,
+.work-lb-zoom:focus-visible,
+.work-lb.is-zoomed .work-lb-zoom {
+  color: var(--black);
+  background: var(--white);
+  border-color: var(--white);
+}
 .work-lb-counter {
-  font-family: 'SF Mono', 'Menlo', 'Consolas', monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 2px;
   color: rgba(255, 255, 255, 0.56);
@@ -2605,14 +2993,36 @@ html:not(.js-on) .arc-ch { opacity: 1; }
   z-index: 1;
   display: block;
   max-width: min(1160px, 82vw);
-  max-height: calc(100vh - 128px);
+  max-height: calc(100vh - 142px);
   width: auto;
   height: auto;
   object-fit: contain;
+  cursor: zoom-in;
   opacity: 0;
-  transition: opacity 0.28s ease;
+  transition: opacity 0.28s ease, transform 0.34s cubic-bezier(.16, 1, .3, 1);
 }
 .work-lb-img.is-ready { opacity: 1; }
+.work-lb-img.is-zoomed {
+  transform: scale(2);
+  cursor: zoom-out;
+}
+.work-lb-progress {
+  width: 100%;
+  max-width: 1240px;
+  height: 1px;
+  margin-top: 14px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.work-lb-progress i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.78);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.32s cubic-bezier(.16, 1, .3, 1);
+}
 .work-lb-loading {
   position: absolute;
   z-index: 2;
@@ -2827,11 +3237,57 @@ body.lb-on { overflow: hidden; }
   to   { opacity: 1;    transform: none; }
 }
 
-/* 6) 尊重系统「减弱动态效果」 */
+/* 6) 右下角极简磁吸回顶按钮 */
+.back-top {
+  position: fixed;
+  right: 26px;
+  bottom: 26px;
+  z-index: 90;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  background: rgba(6, 6, 6, 0.84);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: rgba(255, 255, 255, 0.78);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  translate: var(--mx, 0px) var(--my, 0px);
+  transition: opacity 0.28s ease, visibility 0.28s ease,
+              transform 0.34s cubic-bezier(.16, 1, .3, 1),
+              translate 0.44s cubic-bezier(.16, 1, .3, 1),
+              color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+.back-top.is-shown {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+.back-top:hover,
+.back-top:focus-visible {
+  color: var(--black);
+  background: var(--white);
+  border-color: var(--white);
+}
+@media (max-width: 560px) {
+  .back-top { right: 16px; bottom: 18px; width: 36px; height: 36px; font-size: 13px; }
+}
+
+/* 7) 尊重系统「减弱动态效果」 */
 @media (prefers-reduced-motion: reduce) {
   .ncj-cursor { display: none !important; }
-  .album.is-playing .album-cover { animation: none; }
+  .album.is-playing .album-cover,
+  .gh-avatar-ring { animation: none; }
   .work:hover img,
   .arc-gal-item:hover img,
-  .gh-avatar:hover { transform: none; }
+  .gh-avatar-wrap:hover .gh-avatar { transform: none; }
 }

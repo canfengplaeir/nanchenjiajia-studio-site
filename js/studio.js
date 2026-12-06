@@ -15,6 +15,7 @@
     var timeEl  = document.getElementById('sbTime');
     var prevBtn = document.getElementById('sbPrev');
     var nextBtn = document.getElementById('sbNext');
+    var muteBtn = document.getElementById('sbMute');
     var line    = bar ? bar.querySelector('.sb-line') : null;
     var albumEl = document.querySelector('.album');
     if (!bar) return null;
@@ -146,9 +147,15 @@
       paintTime(snap.currentTime, snap.duration);
       if (ev === 'time') return;
 
-      var sig = snap.state + '|' + snap.key + '|' + snap.note;
+      var sig = snap.state + '|' + snap.key + '|' + snap.note + '|' + (snap.muted ? '1' : '0');
       var stateChanged = sig !== lastStateKey;
       lastStateKey = sig;
+
+      if (muteBtn) {
+        muteBtn.classList.toggle('is-muted', !!snap.muted);
+        muteBtn.setAttribute('aria-pressed', snap.muted ? 'true' : 'false');
+        muteBtn.title = snap.muted ? '取消静音' : '静音';
+      }
 
       bar.setAttribute('data-state', snap.state);
       bar.setAttribute('aria-pressed', snap.playing ? 'true' : 'false');
@@ -216,6 +223,12 @@
       nextBtn.addEventListener('click', function (e) {
         e.stopPropagation();
         engine.next();
+      });
+    }
+    if (muteBtn) {
+      muteBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (engine.toggleMute) engine.toggleMute();
       });
     }
 

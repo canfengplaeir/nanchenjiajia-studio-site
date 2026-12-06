@@ -36,11 +36,11 @@ media-upload-pack/
 
 ### 方案 A：Cloudflare R2（强烈推荐：每月 10 GB 免费存储 + 零流量费）
 
-1. 在 Cloudflare 控制台创建 R2 存储桶（例如 `nanchen-studio-media`），并绑定自定义公开域名（例如 `https://cdn.example.com`）。
+1. 在 Cloudflare 控制台创建 R2 存储桶（例如 `devcl-media`），并绑定自定义公开域名（例如 `https://cdn.devcl.top`）。
 2. **务必配置 CORS 规则**（见下方「CORS 关键配置」，否则 STUDIO 页音频实时频谱会因跨域策略静音！）。
 3. 使用 `rclone` 整目录同步上传：
    ```bash
-   rclone copy media-upload-pack/assets r2:nanchen-studio-media/assets --progress --transfers 8
+   rclone copy media-upload-pack/assets r2:devcl-media/assets --progress --transfers 8
    ```
    或者在 Cloudflare R2 控制台直接拖入 `assets` 文件夹。
 
@@ -66,6 +66,8 @@ STUDIO 页面使用 Web Audio API（`AudioContext.createMediaElementSource`）�
 [
   {
     "AllowedOrigins": [
+      "https://devcl.top",
+      "https://www.devcl.top",
       "https://yunshangnanchen.github.io",
       "http://localhost:8080",
       "*"

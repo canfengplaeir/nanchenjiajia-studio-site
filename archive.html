@@ -3,15 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ARCHIVE — YUNSHANGNANCHEN</title>
-  <meta name="description" content="NANCHEN JIAJIA STUDIO 档案页：粒子交互标志、联系方式与 SWAV 横向插画画廊。" />
-  <meta property="og:title" content="ARCHIVE — YUNSHANGNANCHEN" />
-  <meta property="og:description" content="欢迎你加入我们 · SWAV 视觉档案与画廊。" />
+  <title>ARCHIVE — DEVCL</title>
+  <meta name="description" content="DEVCL（devcl.top）档案页：粒子交互标志、联系方式与 SWAV 横向插画画廊。" />
+  <link rel="canonical" href="https://devcl.top/archive.html" />
+  <meta property="og:site_name" content="DEVCL" />
+  <meta property="og:title" content="ARCHIVE — DEVCL" />
+  <meta property="og:description" content="欢迎你加入 DEVCL · SWAV 视觉档案与画廊。" />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://devcl.top/archive.html" />
+  <meta property="og:image" content="https://devcl.top/assets/hero.webp" />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
-  <link rel="stylesheet" href="css/style.css?v=122" />
-  <!-- 同步执行：上一页点了站内链接时，新页面第一帧就用黑幕盖住，避免闪白 -->
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/space-grotesk-400.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/jetbrains-mono-400.woff2" crossorigin />
+  <link rel="stylesheet" href="css/style.css?v=124" />
   <script>
     try {
       document.documentElement.classList.add('js-on');
@@ -23,14 +28,14 @@
 </head>
 <body>
 
-  <!-- 页面转场黑幕（默认透明，由 transition.js 控制） -->
+  <div class="grain-overlay" aria-hidden="true"></div>
   <div class="page-veil" id="pageVeil" aria-hidden="true"></div>
 
   <!-- 顶部菜单栏（与主页一致，ARCHIVE 为当前页） -->
   <header class="navbar" id="navbar">
-    <a class="brand" href="github.html" aria-label="前往 GITHUB">NANCHEN JIAJIA</a>
-    <a class="logo" href="archive.html" aria-label="ARCHIVE">
-      <img src="assets/logo.svg" alt="NanchenJiaJia Logo" />
+    <a class="brand" href="index.html" aria-label="返回 DEVCL 首页">DEVCL</a>
+    <a class="logo" href="archive.html" aria-label="DEVCL ARCHIVE">
+      <img src="assets/logo.svg" alt="DEVCL Logo" />
     </a>
     <nav class="menu" id="siteMenu">
       <a href="index.html"><span>HOME</span></a>
@@ -45,150 +50,148 @@
   </header>
 
   <div id="pjaxRoot" data-page="archive">
-  <!-- 漂浮粒子背景：与主页同款，固定铺满视口、位于内容之下 -->
-  <canvas class="bg-particles" id="bgParticles" aria-hidden="true"></canvas>
+    <!-- 漂浮粒子背景：与主页同款，固定铺满视口、位于内容之下 -->
+    <canvas class="bg-particles" id="bgParticles" aria-hidden="true"></canvas>
 
-  <!-- 主体：ARCHIVE 页
-       1) SECTION 05 / ARCHIVE / 欢迎你加入我们 逐字打字入场
-       2) 打完后等高线背景淡入，并持续缓慢流动
-       3) logo.svg 被采样成粒子点阵，从四处飞入拼成 logo（archive.js） -->
-  <main class="archive-page">
-    <div class="arc-grid">
+    <!-- 主体：ARCHIVE 页 -->
+    <main class="archive-page">
+      <div class="arc-grid">
 
-      <div class="arc-text">
-        <p class="arc-kicker">
-          <span class="arc-type" data-type="SECTION 05  /  COMING SOON">SECTION 05  /  COMING SOON</span>
-        </p>
-        <h1 class="arc-title">
-          <span class="arc-type arc-type--xl" data-type="ARCHIVE">ARCHIVE</span>
-        </h1>
-        <p class="arc-desc">
-          <span class="arc-type" data-type="欢迎你加入我们">欢迎你加入我们</span>
-        </p>
-        <div class="arc-rule" aria-hidden="true"></div>
+        <div class="arc-text">
+          <p class="arc-kicker">
+            <span class="arc-type" data-type="SECTION 06  /  DEVCL ARCHIVE">SECTION 06  /  DEVCL ARCHIVE</span>
+          </p>
+          <h1 class="arc-title">
+            <span class="arc-type arc-type--xl" data-type="ARCHIVE">ARCHIVE</span>
+          </h1>
+          <p class="arc-desc">
+            <span class="arc-type" data-type="欢迎你加入我们">欢迎你加入我们</span>
+          </p>
+          <div class="arc-rule" aria-hidden="true"></div>
 
-        <!-- 联系方式圆形按钮：链接先占位，后续替换 href 即可 -->
-        <div class="arc-social" aria-label="联系方式">
-          <a class="arc-soc" href="mailto:DYBAGE@outlook.com" aria-label="邮箱" title="邮箱">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="2.75" y="5.5" width="18.5" height="13" rx="2.2" />
-              <path d="m3.4 7.1 8.6 6.1 8.6-6.1" />
-            </svg>
-          </a>
-          <a class="arc-soc" href="https://github.com/canfengplaeir" target="_blank" rel="noopener noreferrer"
-             aria-label="GitHub" title="GitHub">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M9 20.2v-2.1c-3.2.6-4-1.4-4-1.4-.5-1.2-1.2-1.5-1.2-1.5-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.7 2.6 1.2 3.2.9.1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3" />
-            </svg>
-          </a>
-          <a class="arc-soc" href="https://www.bilibili.com/" target="_blank" rel="noopener noreferrer"
-             aria-label="哔哩哔哩" title="哔哩哔哩">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="2.6" y="7" width="18.8" height="13" rx="3" />
-              <path d="m7.2 3.2 3.3 3.8M16.8 3.2l-3.3 3.8M8.5 12.3v2.1M15.5 12.3v2.1" />
-            </svg>
-          </a>
-          <a class="arc-soc" href="https://wpa.qq.com/msgrd?v=3&amp;uin=2147606879&amp;site=qq&amp;menu=yes"
-             target="_blank" rel="noopener noreferrer" aria-label="QQ" title="QQ">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 3.2c-2.7 0-4.6 2.2-4.6 5.1 0 .9.2 1.7.5 2.4-1 1.2-1.7 2.8-1.7 4 0 .7.4 1 1 .9.5.9 1.1 1.5 1.7 1.9-.4.3-.6.7-.6 1 0 .9 1 1.6 2.3 1.6h2.8c1.3 0 2.3-.7 2.3-1.6 0-.3-.2-.7-.6-1 .6-.4 1.2-1 1.7-1.9.6.1 1-.2 1-.9 0-1.2-.7-2.8-1.7-4 .3-.7.5-1.5.5-2.4 0-2.9-1.9-5.1-4.6-5.1Z" />
-              <path d="M10.2 8.6h.02M13.8 8.6h.02" stroke-width="2.1" />
-            </svg>
-          </a>
+          <!-- 联系方式圆形按钮 -->
+          <div class="arc-social" aria-label="联系方式">
+            <a class="arc-soc" href="mailto:DYBAGE@outlook.com" aria-label="邮箱" title="邮箱">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.75" y="5.5" width="18.5" height="13" rx="2.2" />
+                <path d="m3.4 7.1 8.6 6.1 8.6-6.1" />
+              </svg>
+            </a>
+            <a class="arc-soc" href="https://github.com/canfengplaeir" target="_blank" rel="noopener noreferrer"
+               aria-label="GitHub" title="GitHub">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 20.2v-2.1c-3.2.6-4-1.4-4-1.4-.5-1.2-1.2-1.5-1.2-1.5-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.7 2.6 1.2 3.2.9.1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3" />
+              </svg>
+            </a>
+            <a class="arc-soc" href="https://www.bilibili.com/" target="_blank" rel="noopener noreferrer"
+               aria-label="哔哩哔哩" title="哔哩哔哩">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.6" y="7" width="18.8" height="13" rx="3" />
+                <path d="m7.2 3.2 3.3 3.8M16.8 3.2l-3.3 3.8M8.5 12.3v2.1M15.5 12.3v2.1" />
+              </svg>
+            </a>
+            <a class="arc-soc" href="https://wpa.qq.com/msgrd?v=3&amp;uin=2147606879&amp;site=qq&amp;menu=yes"
+               target="_blank" rel="noopener noreferrer" aria-label="QQ" title="QQ">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3.2c-2.7 0-4.6 2.2-4.6 5.1 0 .9.2 1.7.5 2.4-1 1.2-1.7 2.8-1.7 4 0 .7.4 1 1 .9.5.9 1.1 1.5 1.7 1.9-.4.3-.6.7-.6 1 0 .9 1 1.6 2.3 1.6h2.8c1.3 0 2.3-.7 2.3-1.6 0-.3-.2-.7-.6-1 .6-.4 1.2-1 1.7-1.9.6.1 1-.2 1-.9 0-1.2-.7-2.8-1.7-4 .3-.7.5-1.5.5-2.4 0-2.9-1.9-5.1-4.6-5.1Z" />
+                <path d="M10.2 8.6h.02M13.8 8.6h.02" stroke-width="2.1" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="arc-visual">
+          <canvas class="arc-logo" id="arcLogo" aria-hidden="true"></canvas>
+          <img class="arc-logo-img" id="arcLogoImg" src="assets/logo.svg" alt="DEVCL 标志" />
+        </div>
+
+      </div>
+    </main>
+
+    <!-- 图片册：三排横向长条贯穿整幅宽度，随页面滚动左右平移（gallery.js） -->
+    <section class="arc-gallery" id="arcGallery" aria-labelledby="arcGalTitle">
+      <div class="arc-gal-stage">
+        <div class="arc-gal-head">
+          <div class="arc-gal-headline">
+            <span class="arc-gal-kicker">SECTION 07 &nbsp;/&nbsp; IMAGE ARCHIVE</span>
+            <h2 class="arc-gal-title" id="arcGalTitle">SWAV</h2>
+          </div>
+          <div class="arc-gal-meta">
+            <span class="arc-gal-count"><b id="arcGalCount">—</b> FRAMES</span>
+            <span class="arc-gal-hint">SCROLL TO DRIFT<i></i></span>
+          </div>
+        </div>
+
+        <div class="arc-gal-rows" id="arcGalRows">
+          <div class="arc-gal-row" data-dir="-1"><div class="arc-gal-track"></div></div>
+          <div class="arc-gal-row" data-dir="1"><div class="arc-gal-track"></div></div>
+          <div class="arc-gal-row" data-dir="-1"><div class="arc-gal-track"></div></div>
         </div>
       </div>
+    </section>
 
-      <div class="arc-visual">
-        <canvas class="arc-logo" id="arcLogo" aria-hidden="true"></canvas>
-        <img class="arc-logo-img" id="arcLogoImg" src="assets/logo.svg" alt="NANCHEN JIAJIA 标志" />
+    <footer class="footer--links">
+      <div class="fl-band">
+        <div class="fl-head">
+          <span class="fl-title">友情链接</span>
+          <span class="fl-sub">FRIEND LINKS</span>
+          <span class="fl-count">18</span>
+        </div>
+        <nav class="fl-grid" aria-label="友情链接">
+          <div class="fl-col">
+            <span class="fl-col-title">Coding</span>
+            <a class="fl-link" href="https://github.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">GitHub</span></a>
+            <a class="fl-link" href="https://gitee.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">Gitee</span></a>
+            <a class="fl-link" href="https://leetcode.cn/" target="_blank" rel="noopener noreferrer"><span class="fl-name">LeetCode.cn</span></a>
+            <a class="fl-link" href="https://leetcode.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">LeetCode</span></a>
+            <a class="fl-link" href="https://www.runoob.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">菜鸟教程</span></a>
+          </div>
+          <div class="fl-col">
+            <span class="fl-col-title">Tools</span>
+            <a class="fl-link" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">ChatGPT</span></a>
+            <a class="fl-link" href="https://claude.ai/" target="_blank" rel="noopener noreferrer"><span class="fl-name">Claude</span></a>
+            <a class="fl-link" href="https://chat.deepseek.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">DeepSeek</span></a>
+            <a class="fl-link" href="https://www.workbuddy.cn/" target="_blank" rel="noopener noreferrer"><span class="fl-name">WorkBuddy</span></a>
+            <a class="fl-link" href="https://grok.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">Grok</span></a>
+          </div>
+          <div class="fl-col">
+            <span class="fl-col-title">Resources</span>
+            <a class="fl-link" href="https://www.qijishow.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">奇迹秀</span></a>
+            <a class="fl-link" href="https://www.iconfont.cn/" target="_blank" rel="noopener noreferrer"><span class="fl-name">iconfont</span></a>
+            <a class="fl-link" href="https://www.pexels.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">Pexels</span></a>
+          </div>
+          <div class="fl-col">
+            <span class="fl-col-title">Learn</span>
+            <a class="fl-link" href="https://developer.mozilla.org/" target="_blank" rel="noopener noreferrer"><span class="fl-name">MDN Web Docs</span></a>
+            <a class="fl-link" href="https://www.freecodecamp.org/" target="_blank" rel="noopener noreferrer"><span class="fl-name">freeCodeCamp</span></a>
+            <a class="fl-link" href="https://www.w3schools.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">W3Schools</span></a>
+            <a class="fl-link" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">YouTube</span></a>
+            <a class="fl-link" href="https://www.bilibili.tv/" target="_blank" rel="noopener noreferrer"><span class="fl-name">bilibili 国际版</span></a>
+          </div>
+        </nav>
       </div>
-
-    </div>
-  </main>
-
-  <!-- 图片册：三排横向长条贯穿整幅宽度，随页面滚动左右平移（gallery.js）
-       上、下两排向左，中间一排向右；页面停，图就停 -->
-  <section class="arc-gallery" id="arcGallery" aria-labelledby="arcGalTitle">
-    <div class="arc-gal-stage">
-      <div class="arc-gal-head">
-        <div class="arc-gal-headline">
-          <span class="arc-gal-kicker">SECTION 06  /  IMAGE ARCHIVE</span>
-          <h2 class="arc-gal-title" id="arcGalTitle">SWAV</h2>
-        </div>
-        <div class="arc-gal-meta">
-          <span class="arc-gal-count"><b id="arcGalCount">—</b> FRAMES</span>
-          <span class="arc-gal-hint">SCROLL TO DRIFT<i></i></span>
-        </div>
-      </div>
-
-      <div class="arc-gal-rows" id="arcGalRows">
-        <div class="arc-gal-row" data-dir="-1"><div class="arc-gal-track"></div></div>
-        <div class="arc-gal-row" data-dir="1"><div class="arc-gal-track"></div></div>
-        <div class="arc-gal-row" data-dir="-1"><div class="arc-gal-track"></div></div>
-      </div>
-    </div>
-  </section>
-
-  <footer class="footer--links">
-    <div class="fl-band">
-      <div class="fl-head">
-        <span class="fl-title">友情链接</span>
-        <span class="fl-sub">FRIEND LINKS</span>
-        <span class="fl-count">18</span>
-      </div>
-      <nav class="fl-grid" aria-label="友情链接">
-        <div class="fl-col">
-          <span class="fl-col-title">Coding</span>
-          <a class="fl-link" href="https://github.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">GitHub</span></a>
-          <a class="fl-link" href="https://gitee.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">Gitee</span></a>
-          <a class="fl-link" href="https://leetcode.cn/" target="_blank" rel="noopener noreferrer"><span class="fl-name">LeetCode.cn</span></a>
-          <a class="fl-link" href="https://leetcode.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">LeetCode</span></a>
-          <a class="fl-link" href="https://www.runoob.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">菜鸟教程</span></a>
-        </div>
-        <div class="fl-col">
-          <span class="fl-col-title">Tools</span>
-          <a class="fl-link" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">ChatGPT</span></a>
-          <a class="fl-link" href="https://claude.ai/" target="_blank" rel="noopener noreferrer"><span class="fl-name">Claude</span></a>
-          <a class="fl-link" href="https://chat.deepseek.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">DeepSeek</span></a>
-          <a class="fl-link" href="https://www.workbuddy.cn/" target="_blank" rel="noopener noreferrer"><span class="fl-name">WorkBuddy</span></a>
-          <a class="fl-link" href="https://grok.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">Grok</span></a>
-        </div>
-        <div class="fl-col">
-          <span class="fl-col-title">Resources</span>
-          <a class="fl-link" href="https://www.qijishow.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">奇迹秀</span></a>
-          <a class="fl-link" href="https://www.iconfont.cn/" target="_blank" rel="noopener noreferrer"><span class="fl-name">iconfont</span></a>
-          <a class="fl-link" href="https://www.pexels.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">Pexels</span></a>
-        </div>
-        <div class="fl-col">
-          <span class="fl-col-title">Learn</span>
-          <a class="fl-link" href="https://developer.mozilla.org/" target="_blank" rel="noopener noreferrer"><span class="fl-name">MDN Web Docs</span></a>
-          <a class="fl-link" href="https://www.freecodecamp.org/" target="_blank" rel="noopener noreferrer"><span class="fl-name">freeCodeCamp</span></a>
-          <a class="fl-link" href="https://www.w3schools.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">W3Schools</span></a>
-          <a class="fl-link" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer"><span class="fl-name">YouTube</span></a>
-          <a class="fl-link" href="https://www.bilibili.tv/" target="_blank" rel="noopener noreferrer"><span class="fl-name">bilibili 国际版</span></a>
-        </div>
-      </nav>
-    </div>
-    <div class="fl-copy">© 2026 YUNSHANGNANCHEN</div>
-  </footer>
+      <div class="fl-copy">© 2026 DEVCL · DEVCL.TOP</div>
+    </footer>
   </div>
+
+  <button type="button" class="back-top" id="backTop" aria-label="返回顶部" title="返回顶部">↑</button>
 
   <script src="vendor/gsap.min.js"></script>
   <script src="vendor/ScrollTrigger.min.js"></script>
   <script src="js/media-config.js?v=2"></script>
   <script src="js/typewriter-sfx.js?v=1"></script>
-  <script src="js/audio-engine.js?v=1"></script>
-  <script src="js/transition.js?v=3"></script>
-  <script src="js/nav.js?v=3"></script>
+  <script src="js/audio-engine.js?v=2"></script>
+  <script src="js/transition.js?v=4"></script>
+  <script src="js/nav.js?v=4"></script>
   <script src="js/bgm.js?v=12"></script>
   <script src="js/particles.js?v=4"></script>
   <script src="js/archive.js?v=48"></script>
   <script src="js/gallery-list.js?v=2"></script>
-  <script src="js/gallery.js?v=10"></script>
-  <script src="js/motion.js?v=2"></script>
+  <script src="js/gallery.js?v=11"></script>
+  <script src="js/motion.js?v=3"></script>
 </body>
 </html>

@@ -61,7 +61,7 @@ def title_of(name):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--max-w', type=int, default=480, help='缩略图最大宽度(px)')
-    ap.add_argument('--quality', type=int, default=80, help='JPEG 质量')
+    ap.add_argument('--quality', type=int, default=78, help='WebP 质量')
     args = ap.parse_args()
 
     files = []
@@ -73,12 +73,13 @@ def main():
 
     os.makedirs(THUMB, exist_ok=True)
     titles = load_titles()
+    stem_titles = {os.path.splitext(k)[0]: v for k, v in titles.items()}
 
     out = []
     for i, path in enumerate(files):
         name = os.path.basename(path)
         stem = os.path.splitext(name)[0]
-        thumb_name = 'w%02d.jpg' % (i + 1)
+        thumb_name = 'w%02d.webp' % (i + 1)
         thumb_path = os.path.join(THUMB, thumb_name)
 
         with Image.open(path) as im:
@@ -87,18 +88,18 @@ def main():
             if w > args.max_w:
                 nh = round(h * args.max_w / w)
                 im = im.resize((args.max_w, nh), Image.LANCZOS)
-            im.save(thumb_path, 'JPEG', quality=args.quality)
+            im.save(thumb_path, 'WEBP', quality=args.quality, method=6)
 
         out.append({
             'f': thumb_name,                 # 缩略图文件名（作品墙用）
             'full': quote(name),             # 原图文件名（灯箱大图，URL 编码）
             'w': w, 'h': h,                  # 原始尺寸
-            't': titles.get(name) or title_of(name),  # 标题：优先映射，其次从文件名提取
+            't': titles.get(name) or stem_titles.get(stem) or title_of(name),
         })
 
     with open(JS_OUT, 'w', encoding='utf-8') as fp:
         fp.write('/* 由 tools/works-build.py 生成，不要手改。\n')
-        fp.write('   字段：f=缩略图文件名，full=原图文件名(URL编码)，w/h=原始尺寸，t=标题 */\n')
+        fp.write('   字段：f=缩略图文件名(WebP)，full=原图文件名(URL编码)，w/h=原始尺寸，t=标题 */\n')
         fp.write('window.NCJ_WORKS = ')
         json.dump(out, fp, ensure_ascii=False, separators=(',', ':'))
         fp.write(';\n')

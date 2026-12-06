@@ -44,9 +44,11 @@ def main():
     names.sort(key=lambda n: hashlib.md5(n.encode('utf-8')).hexdigest())
 
     out, skipped = [], []
-    for name in names:
+    for idx, name in enumerate(names, 1):
         rel = COMP_NAME + '/' + name
         path = os.path.join(COMP, name)
+        thumb_rel = 'assets/gallery-thumb/g%03d.webp' % idx
+        thumb_path = os.path.join(ROOT, *thumb_rel.split('/'))
         try:
             with Image.open(path) as im:   # 惰性打开，只读头部
                 w, h = im.size
@@ -54,15 +56,17 @@ def main():
             skipped.append((name, str(e)))
             continue
 
+        encoded_full = quote(rel, safe='/')
         out.append({
-            's': quote(rel, safe='/'),
+            's': thumb_rel if os.path.isfile(thumb_path) else encoded_full,
+            'full': encoded_full,
             'w': w, 'h': h,
             't': title_of(name),
         })
 
     with open(JS_OUT, 'w', encoding='utf-8') as f:
         f.write('/* 由 tools/gallery-list.py 生成，不要手改。\n')
-        f.write('   字段：s = 图片路径（压缩版 avif/png），w/h = 原始尺寸，t = 作品名 */\n')
+        f.write('   字段：s = 滚动条缩略图，full = 灯箱高清原图，w/h = 原始尺寸，t = 作品名 */\n')
         f.write('window.GALLERY = ')
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
         f.write(';\n')

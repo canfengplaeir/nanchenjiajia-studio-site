@@ -94,7 +94,7 @@
   /* 各页面按顺序需要的脚本与模块列表 */
   var PAGE_MANIFEST = {
     home: {
-      scripts: ['js/particles.js?v=4', 'js/script.js?v=61'],
+      scripts: ['js/particles.js?v=4', 'js/script.js?v=62'],
       modules: ['particles', 'home']
     },
     studio: {
@@ -212,6 +212,14 @@
     setTimeout(function () { if (veil) veil.classList.remove('is-on'); }, FADE_MS + 2000);
   }
 
+  function forceScrollTop() {
+    root.style.scrollBehavior = 'auto';
+    try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }
+    catch (e) { window.scrollTo(0, 0); }
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }
+
   function pjaxNavigate(href, pushHistory) {
     var host = document.getElementById('pjaxRoot');
     if (!CAN_PJAX || !host) {
@@ -244,7 +252,10 @@
       // 1) 彻底销毁旧页动画/监听/定时器（音频引擎不受任何影响！）
       teardownPage();
 
-      // 2) 更新标题、历史记录与导航栏选中态
+      // 2) 替换 DOM 前先强制把滚动条清零（防止浏览器 scroll anchoring 保留旧页面滚动位置）
+      if (!targetHash) forceScrollTop();
+
+      // 3) 更新标题、历史记录与导航栏选中态
       if (parsed.title) document.title = parsed.title;
       if (pushHistory) {
         try { history.pushState({ url: targetUrl }, '', targetUrl); } catch (e) {}
@@ -253,25 +264,24 @@
         window.NCJNav.sync(parsed);
       }
 
-      // 3) 替换主内容区（仅替换 #pjaxRoot，保留 #navbar、.bgm-toggle 与全局音频）
+      // 4) 替换主内容区（仅替换 #pjaxRoot，保留 #navbar、.bgm-toggle 与全局音频）
       host.setAttribute('data-page', pageKey);
       host.innerHTML = nextRoot.innerHTML;
 
       // 若配置了外部图床，立即刷新静态图片 src/srcset
       if (window.ncjHydrateStaticAssets) window.ncjHydrateStaticAssets();
 
-      // 4) 定位滚动位置
-      root.style.scrollBehavior = 'auto';
+      // 5) 替换后立刻二次定位滚动位置
       if (targetHash) {
+        root.style.scrollBehavior = 'auto';
         var anchor = document.getElementById(targetHash.slice(1));
         if (anchor) anchor.scrollIntoView();
-        else window.scrollTo(0, 0);
+        else forceScrollTop();
       } else {
-        window.scrollTo(0, 0);
+        forceScrollTop();
       }
-      root.style.scrollBehavior = '';
 
-      // 5) 加载目标页缺失脚本，再按序执行目标页模块
+      // 6) 加载目标页缺失脚本，再按序执行目标页模块
       deferModuleRun = true;
       return loadScriptsSequential(manifest.scripts).then(function () {
         deferModuleRun = false;
@@ -281,6 +291,8 @@
           runModule(modName);
         });
 
+        if (!targetHash) forceScrollTop();
+
         if (window.NCJMotion && window.NCJMotion.refreshPage) {
           window.NCJMotion.refreshPage(makeCtx());
         }
@@ -289,12 +301,23 @@
         }
         if (window.ScrollTrigger && window.ScrollTrigger.refresh) {
           setTimeout(function () {
-            if (token === navGen) window.ScrollTrigger.refresh();
-          }, 80);
+            if (token !== navGen) return;
+            window.ScrollTrigger.refresh();
+            if (!targetHash) {
+              forceScrollTop();
+              if (window.NCJNav && window.NCJNav.updateProgress) window.NCJNav.updateProgress();
+            }
+            root.style.scrollBehavior = '';
+          }, 90);
+        } else {
+          setTimeout(function () {
+            if (token === navGen) root.style.scrollBehavior = '';
+          }, 90);
         }
 
-        // 6) 黑幕淡出，展现新页面
+        // 7) 黑幕淡出，展现新页面（再次确保顶格）
         requestAnimationFrame(function () {
+          if (!targetHash) forceScrollTop();
           requestAnimationFrame(function () {
             if (veil) veil.classList.remove('is-on');
           });
@@ -302,6 +325,7 @@
       });
     }).catch(function () {
       deferModuleRun = false;
+      root.style.scrollBehavior = '';
       if (token !== navGen) return;
       hardNavigate(targetUrl);
     });
@@ -334,8 +358,11 @@
     pjaxNavigate(href, true);
   });
 
-  /* 浏览器前进 / 后退也走无缝 PJAX，音乐同样不断 */
+  /* 浏览器前进 / 后退也走无缝 PJAX，音乐同样不断；关闭浏览器自动恢复滚动位置避免错位 */
   if (CAN_PJAX) {
+    if ('scrollRestoration' in history) {
+      try { history.scrollRestoration = 'manual'; } catch (e) {}
+    }
     try { history.replaceState({ url: location.href }, '', location.href); } catch (e) {}
     window.addEventListener('popstate', function () {
       pjaxNavigate(location.href, false);

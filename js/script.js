@@ -351,13 +351,13 @@ const homeCleanups = [];
 
     // 开场 / 轻量入场动画期间不参与（交给 GSAP 控制），结束后才接管
     if (!root.classList.contains('is-intro') && !root.classList.contains('is-entering')) {
-      const cropping = raw > 0.04;
-      edge.style.opacity    = cropping ? '1' : '0';
-      edge.classList.toggle('is-cropping', cropping);
-      hint.style.opacity    = raw > 0.05 ? '0' : '1';
-      caption.style.opacity = raw > 0.3  ? '0' : '1';
-      if (!reduce) {
-        caption.style.transform = 'translate3d(0,' + (-raw * 28).toFixed(1) + 'px,0)';
+      if (edge) edge.style.opacity = raw > 0.04 ? '1' : '0';
+      if (hint) hint.style.opacity = raw > 0.05 ? '0' : '1';
+      if (caption) {
+        caption.style.opacity = raw > 0.3 ? '0' : '1';
+        if (!reduce) {
+          caption.style.transform = 'translate3d(0,' + (-raw * 28).toFixed(1) + 'px,0)';
+        }
       }
     }
 

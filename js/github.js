@@ -3,6 +3,9 @@
    —— 三位成员，左侧竖条切换；所有内容集中在 PEOPLE 里改数字文字即可
    ============================================================ */
 (function () {
+  function initGithub(pageCtx) {
+  if (!document.querySelector('.gh-page')) return null;
+  const signal = pageCtx && pageCtx.signal;
   /* ============================================================
      ↓↓↓  要改的东西都在这里  ↓↓↓
      ============================================================ */
@@ -354,7 +357,7 @@
   window.addEventListener('resize', function () {
     clearTimeout(alignTimer);
     alignTimer = setTimeout(alignGraphToBio, 120);
-  });
+  }, signal ? { signal: signal } : undefined);
 
   /* ============================================================
      6. 三位成员切换：左侧竖条
@@ -406,10 +409,12 @@
   }
 
   /* 切换条进度：当前激活条的填充从 0 跑满，跑满自动切下一位 */
+  let fallbackTimer = 0;
+  function onWideChange() { runProgress(); }
   if (WIDE.addEventListener) {
-    WIDE.addEventListener('change', function () { runProgress(); });
+    WIDE.addEventListener('change', onWideChange);
   } else if (WIDE.addListener) {
-    WIDE.addListener(function () { runProgress(); });
+    WIDE.addListener(onWideChange);
   }
   function runProgress() {
     if (!switchEl) return;
@@ -419,6 +424,7 @@
 
     // 先杀掉上一段还没跑完的进度条，避免叠加
     if (progressTween) { progressTween.kill(); progressTween = null; }
+    clearTimeout(fallbackTimer);
 
     // 方向：横屏竖条 scaleY（顶→底），竖屏横条 scaleX（左→右）
     const vertical = WIDE.matches;
@@ -437,7 +443,7 @@
           }
         });
     } else {
-      setTimeout(function () {
+      fallbackTimer = setTimeout(function () {
         if (autoAdvance) switchTo((currentIdx + 1) % PEOPLE.length, false);
       }, 3500);
     }
@@ -522,4 +528,20 @@
 
   renderCurrent();
   runProgress();   // 初始就启动第一个人的进度条，跑满自动切下一位
+
+  return function cleanup() {
+    switchGen++;
+    if (progressTween) { progressTween.kill(); progressTween = null; }
+    clearTimeout(alignTimer);
+    clearTimeout(fallbackTimer);
+    if (WIDE.removeEventListener) WIDE.removeEventListener('change', onWideChange);
+    else if (WIDE.removeListener) WIDE.removeListener(onWideChange);
+  };
+  }
+
+  if (window.NCJPage && window.NCJPage.define) {
+    window.NCJPage.define('github', initGithub);
+  } else {
+    initGithub({});
+  }
 })();

@@ -10,7 +10,7 @@
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
-  <link rel="stylesheet" href="css/style.css?v=121" />
+  <link rel="stylesheet" href="css/style.css?v=122" />
   <!-- 同步执行：上一页点了站内链接时，新页面第一帧就用黑幕盖住，避免闪白 -->
   <script>
     try {
@@ -44,6 +44,7 @@
   </header>
 
   <!-- 主体：专辑页面 -->
+  <div id="pjaxRoot" data-page="studio">
   <main class="music-page">
     <section class="album">
       <div class="album-left">
@@ -173,18 +174,21 @@
 
   <!-- 与主页同一套漂浮粒子 -->
   <canvas class="bg-particles" id="bgParticles" aria-hidden="true"></canvas>
+  </div>
 
   <script src="vendor/gsap.min.js"></script>
   <script src="vendor/ScrollTrigger.min.js"></script>
-  <script src="js/media-config.js?v=1"></script>
-  <script src="js/particles.js?v=3"></script>
-  <script src="js/transition.js?v=2"></script>
-  <script src="js/nav.js?v=2"></script>
-  <script src="js/bgm.js?v=11"></script>
-  <script src="js/ribbon.js?v=6"></script>
+  <script src="js/media-config.js?v=2"></script>
+  <script src="js/typewriter-sfx.js?v=1"></script>
+  <script src="js/audio-engine.js?v=1"></script>
+  <script src="js/transition.js?v=3"></script>
+  <script src="js/nav.js?v=3"></script>
+  <script src="js/bgm.js?v=12"></script>
+  <script src="js/particles.js?v=4"></script>
+  <script src="js/ribbon.js?v=7"></script>
   <script src="js/works-list.js?v=3"></script>
-  <script src="js/works.js?v=9"></script>
-  <script src="js/studio.js?v=2"></script>
-  <script src="js/motion.js?v=1"></script>
+  <script src="js/works.js?v=10"></script>
+  <script src="js/studio.js?v=3"></script>
+  <script src="js/motion.js?v=2"></script>
 </body>
 </html>

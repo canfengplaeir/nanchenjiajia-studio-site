@@ -80,4 +80,35 @@
   window.addEventListener('resize', updateProgress, { passive: true });
   window.addEventListener('load', updateProgress);
   updateProgress();
+
+  // 供 PJAX 切换页面时同步导航栏品牌链接、菜单激活态与进度条（不破坏常驻的 .bgm-toggle）
+  window.NCJNav = {
+    updateProgress: updateProgress,
+    close: close,
+    sync: function (targetDoc) {
+      close();
+      if (!targetDoc) return;
+
+      var curBrand = nav.querySelector('.brand');
+      var nextBrand = targetDoc.querySelector('.navbar .brand');
+      if (curBrand && nextBrand) {
+        curBrand.setAttribute('href', nextBrand.getAttribute('href') || '#top');
+        if (nextBrand.getAttribute('aria-label')) {
+          curBrand.setAttribute('aria-label', nextBrand.getAttribute('aria-label'));
+        }
+      }
+
+      var curLinks = menu.querySelectorAll('a');
+      var nextLinks = targetDoc.querySelectorAll('#siteMenu a');
+      for (var i = 0; i < curLinks.length && i < nextLinks.length; i++) {
+        curLinks[i].setAttribute('href', nextLinks[i].getAttribute('href') || '#');
+        curLinks[i].className = nextLinks[i].className || '';
+      }
+
+      if (window.NCJBgmUI && window.NCJBgmUI.place) {
+        window.NCJBgmUI.place();
+      }
+      updateProgress();
+    }
+  };
 })();

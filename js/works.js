@@ -9,9 +9,14 @@
 (function () {
   'use strict';
 
+  function initWorks(pageCtx) {
   var root = document.getElementById('works');
   var grid = document.getElementById('worksGrid');
-  if (!root || !grid) return;
+  if (!root || !grid) return null;
+  var signal = pageCtx && pageCtx.signal;
+  var sigOpt = signal ? { signal: signal } : undefined;
+  var sigPassive = signal ? { passive: true, signal: signal } : { passive: true };
+  var sigActive = signal ? { passive: false, signal: signal } : { passive: false };
 
   var DIR      = root.getAttribute('data-works') || 'assets/works-thumb/';
   var FULL_DIR = 'assets/works/';
@@ -170,7 +175,7 @@
     clearTimeout(st);
     st = setTimeout(sweep, 60);
   }
-  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('scroll', onScroll, sigPassive);
 
   /* ---------- 注入图片 ---------- */
   function build() {
@@ -492,14 +497,14 @@
     lbWheelLock = true;
     lbNext(e.deltaY > 0 ? 1 : -1);
     setTimeout(function () { lbWheelLock = false; }, 240);
-  }, { passive: false });
+  }, sigActive);
 
   window.addEventListener('keydown', function (e) {
     if (!lbOpen) return;
     if (e.key === 'Escape') closeLightbox();
     else if (e.key === 'ArrowRight') lbNext(1);
     else if (e.key === 'ArrowLeft') lbNext(-1);
-  });
+  }, sigOpt);
 
   /* ---------- 视口变化：重排 ---------- */
   var rt = null;
@@ -509,11 +514,12 @@
       if (window.NCJWorks.ready) layout();
       onScroll();
     }, 160);
-  });
+  }, sigOpt);
 
+  var ro = null;
   if ('ResizeObserver' in window) {
     var lastW = 0;
-    var ro = new ResizeObserver(function () {
+    ro = new ResizeObserver(function () {
       if (!window.NCJWorks.ready) return;
       var w = grid.clientWidth;
       if (Math.abs(w - lastW) < 0.5) return;
@@ -528,5 +534,23 @@
       if (window.NCJWorks.ready) layout();
       sweep();
     }, 140);
-  });
+  }, sigOpt);
+
+  return function cleanup() {
+    closeLightbox();
+    if (io) io.disconnect();
+    if (ro) ro.disconnect();
+    clearTimeout(lt);
+    clearTimeout(st);
+    clearTimeout(rt);
+    if (lightbox && lightbox.parentNode) lightbox.parentNode.removeChild(lightbox);
+    lightbox = null;
+  };
+  }
+
+  if (window.NCJPage && window.NCJPage.define) {
+    window.NCJPage.define('works', initWorks);
+  } else {
+    initWorks({});
+  }
 })();

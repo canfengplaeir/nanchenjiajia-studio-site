@@ -7,8 +7,12 @@
 (function () {
   'use strict';
 
+  function initRibbon(pageCtx) {
   var root = document.querySelector('.cover-x');
-  if (!root) return;
+  if (!root) return null;
+  var signal = pageCtx && pageCtx.signal;
+  var sigOpt = signal ? { signal: signal } : undefined;
+  var sigPassive = signal ? { passive: true, signal: signal } : { passive: true };
 
   var REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var DAMP = 0.22;          // 加减速时间常数（秒）：越大越拖沓，越小停得越急
@@ -112,10 +116,12 @@
 
   /* ---------- ③ 逐帧推进（离屏自动暂停省电） ---------- */
   var isVisible = true;
+  var visIO = null;
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (entries) {
+    visIO = new IntersectionObserver(function (entries) {
       isVisible = !!(entries[0] && entries[0].isIntersecting);
-    }, { rootMargin: '220px 0px' }).observe(root);
+    }, { rootMargin: '220px 0px' });
+    visIO.observe(root);
   }
 
   function tick(time, deltaMs) {
@@ -139,14 +145,17 @@
     }
   }
 
+  var fallbackRaf = 0;
+  var usingGsapTicker = false;
   if (window.gsap && window.gsap.ticker) {
+    usingGsapTicker = true;
     gsap.ticker.add(tick);
   } else {
     var prev = 0;
     (function raf(t) {
       tick(t, t - prev || 16);
       prev = t;
-      requestAnimationFrame(raf);
+      fallbackRaf = requestAnimationFrame(raf);
     })(0);
   }
 
@@ -194,8 +203,9 @@
 
   if (!REDUCE) root.classList.add('cx-anim');    // 先藏好（CSS 里按这个 class 剪掉）
 
+  var io = null;
   if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
+    io = new IntersectionObserver(function (entries) {
       for (var i = 0; i < entries.length; i++) {
         if (entries[i].isIntersecting) { playIn(); break; }
       }
@@ -207,15 +217,15 @@
   if (inView()) playIn();
   window.addEventListener('scroll', function () {
     if (!played && inView()) playIn();
-  }, { passive: true });
+  }, sigPassive);
 
   /* ---------- 尺寸变化 ---------- */
   var rt = null;
   window.addEventListener('resize', function () {
     clearTimeout(rt);
     rt = setTimeout(measure, 180);
-  });
-  window.addEventListener('load', measure);   // 图片解码完再量一次更稳
+  }, sigOpt);
+  window.addEventListener('load', measure, sigOpt);   // 图片解码完再量一次更稳
 
   // 调试/微调用；shuffle() 可手动重新洗牌（控制台执行 NCJRibbon.shuffle()）
   function shuffle() {
@@ -225,4 +235,19 @@
   }
 
   window.NCJRibbon = { bands: bands, measure: measure, playIn: playIn, tick: tick, shuffle: shuffle };
+
+  return function cleanup() {
+    if (usingGsapTicker && window.gsap && window.gsap.ticker) gsap.ticker.remove(tick);
+    if (fallbackRaf) cancelAnimationFrame(fallbackRaf);
+    if (io) io.disconnect();
+    if (visIO) visIO.disconnect();
+    clearTimeout(rt);
+  };
+  }
+
+  if (window.NCJPage && window.NCJPage.define) {
+    window.NCJPage.define('ribbon', initRibbon);
+  } else {
+    initRibbon({});
+  }
 })();

@@ -1,47 +1,183 @@
 /* ============================================================
-   页面转场（纯静态多页公用）
-   1) 点击站内链接 → 黑幕淡入 → 再跳转，避免白屏闪一下
-   2) 新页面首帧黑幕已经是全黑的 → 淡出，露出内容
+   transition.js — 轻量无刷新转场（PJAX）+ 统一页面生命周期（window.NCJPage）
+   · 在 http(s):// 环境下拦截站内页面切换：黑幕淡入同时并行 fetch 目标页 HTML，
+     替换 #pjaxRoot 内容并清理旧页定时器/监听/rAF/ScrollTrigger，再挂载新页模块。
+   · 全程不刷新 window，window.NCJAudio 持久化音频 0 毫秒不断音！
+   · 支持浏览器前进/后退（popstate）；在 file:// 或网络异常时自动优雅降级为整页跳转。
    ============================================================ */
 (function () {
+  'use strict';
+
   var LEAVE_KEY = 'ncj:leaving';
   var veil = document.getElementById('pageVeil');
   var root = document.documentElement;
-  if (!veil) return;
+  root.classList.add('js-on');
 
-  /* ---------- 1. 进入新页面：黑幕淡出 ---------- */
-  var leaving = false;
-  try {
-    leaving = sessionStorage.getItem(LEAVE_KEY) === '1';
-    sessionStorage.removeItem(LEAVE_KEY);      // 只用一次，防止刷新时又黑一次
-  } catch (e) {}
+  /* ---------- 1. 页面生命周期与模块注册中心（window.NCJPage） ---------- */
+  var modules = {};
+  var cleanups = [];
+  var loadedScripts = {};
+  var deferModuleRun = false;
+  var currentAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
 
-  if (leaving) {
-    // 首帧已经由 <head> 里的 html.veil-on 盖住，这里切回用过渡的版本再淡出
-    var fadeOut = function () {
-      root.classList.remove('veil-on');
-      veil.classList.add('is-on');
-      requestAnimationFrame(function () {
-        veil.classList.remove('is-on');        // 触发 0.42s 淡出
-      });
-    };
-    requestAnimationFrame(function () { requestAnimationFrame(fadeOut); });
-    setTimeout(fadeOut, 120);                  // 后台标签页 rAF 不跑时的兜底
-  } else {
-    root.classList.remove('veil-on');
+  function scanLoadedScripts() {
+    document.querySelectorAll('script[src]').forEach(function (s) {
+      var src = (s.getAttribute('src') || '').split('?')[0];
+      if (src) loadedScripts[src] = true;
+    });
+  }
+  scanLoadedScripts();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', scanLoadedScripts, { once: true });
   }
 
-  /* ---------- 2. 离开当前页：黑幕淡入再跳转 ---------- */
-  // 黑幕时长刻意比 CSS 的 transition (0.42s) 短一截：不等到完全黑就跳转，
-  // 让音乐跨页续播的断档尽量短（跳转越早，新页面的音频越早接上）
-  var FADE = 240;   // 黑幕淡入到 ~70% 就跳转，剩余过渡由新页面的淡出衔接
+  function makeCtx() {
+    return {
+      signal: currentAbort ? currentAbort.signal : undefined,
+      onCleanup: registerCleanup
+    };
+  }
+
+  function registerCleanup(fn) {
+    if (typeof fn === 'function') cleanups.push(fn);
+  }
+
+  function runModule(name) {
+    var initFn = modules[name];
+    if (typeof initFn !== 'function') return;
+    try {
+      var ret = initFn(makeCtx());
+      if (typeof ret === 'function') cleanups.push(ret);
+    } catch (err) {
+      if (window.console && console.error) console.error('[NCJPage] module error:', name, err);
+    }
+  }
+
+  function teardownPage() {
+    // 1) 执行旧页注册的所有清理函数（停 rAF / 定时器 / Observer / ticker）
+    while (cleanups.length) {
+      var fn = cleanups.pop();
+      try { fn(); } catch (e) {}
+    }
+    // 2) 一键释放通过 ctx.signal 绑定的所有 window/document 事件监听
+    if (currentAbort) {
+      try { currentAbort.abort(); } catch (e) {}
+      currentAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    }
+    // 3) 清理所有旧页 ScrollTrigger 与挂在 body 上的旧灯箱
+    if (window.ScrollTrigger && window.ScrollTrigger.getAll) {
+      try {
+        window.ScrollTrigger.getAll().forEach(function (st) { st.kill(); });
+      } catch (e) {}
+    }
+    document.querySelectorAll('.work-lb').forEach(function (el) {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    });
+    document.body.classList.remove('lb-on');
+    root.classList.remove('gal-on', 'is-intro', 'is-entering');
+    root.style.scrollBehavior = '';
+  }
+
+  window.NCJPage = {
+    define: function (name, initFn) {
+      if (document.currentScript && document.currentScript.getAttribute('src')) {
+        var curSrc = document.currentScript.getAttribute('src').split('?')[0];
+        if (curSrc) loadedScripts[curSrc] = true;
+      }
+      modules[name] = initFn;
+      if (!deferModuleRun) runModule(name);
+    },
+    onCleanup: registerCleanup,
+    getSignal: function () { return currentAbort ? currentAbort.signal : undefined; }
+  };
+
+  /* 各页面按顺序需要的脚本与模块列表 */
+  var PAGE_MANIFEST = {
+    home: {
+      scripts: ['js/particles.js?v=4', 'js/script.js?v=60'],
+      modules: ['particles', 'home']
+    },
+    studio: {
+      scripts: ['js/particles.js?v=4', 'js/ribbon.js?v=7', 'js/works-list.js?v=3', 'js/works.js?v=10', 'js/studio.js?v=3'],
+      modules: ['particles', 'ribbon', 'works', 'studio']
+    },
+    github: {
+      scripts: ['js/contours.js?v=2', 'js/github.js?v=16', 'js/github-anim.js?v=3'],
+      modules: ['contours', 'github', 'githubAnim']
+    },
+    archive: {
+      scripts: ['js/particles.js?v=4', 'js/archive.js?v=48', 'js/gallery-list.js?v=2', 'js/gallery.js?v=10'],
+      modules: ['particles', 'archive', 'gallery']
+    }
+  };
+
+  function loadScriptOnce(srcWithQuery) {
+    var clean = srcWithQuery.split('?')[0];
+    if (loadedScripts[clean]) return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = srcWithQuery;
+      s.async = false;
+      s.onload = function () { loadedScripts[clean] = true; resolve(); };
+      s.onerror = function () { reject(new Error('Failed to load ' + srcWithQuery)); };
+      document.body.appendChild(s);
+    });
+  }
+
+  function loadScriptsSequential(list) {
+    return list.reduce(function (p, src) {
+      return p.then(function () { return loadScriptOnce(src); });
+    }, Promise.resolve());
+  }
+
+  function detectPageKey(doc) {
+    var container = doc.getElementById('pjaxRoot');
+    if (container && container.getAttribute('data-page')) {
+      return container.getAttribute('data-page');
+    }
+    if (doc.querySelector('.music-page')) return 'studio';
+    if (doc.querySelector('.gh-page')) return 'github';
+    if (doc.querySelector('.archive-page')) return 'archive';
+    return 'home';
+  }
+
+  /* ---------- 2. 首次进入新页面：黑幕淡出 ---------- */
+  if (veil) {
+    var wasLeaving = false;
+    try {
+      wasLeaving = sessionStorage.getItem(LEAVE_KEY) === '1';
+      sessionStorage.removeItem(LEAVE_KEY);
+    } catch (e) {}
+
+    if (wasLeaving) {
+      var fadeOutInitial = function () {
+        root.classList.remove('veil-on');
+        veil.classList.add('is-on');
+        requestAnimationFrame(function () {
+          veil.classList.remove('is-on');
+        });
+      };
+      requestAnimationFrame(function () { requestAnimationFrame(fadeOutInitial); });
+      setTimeout(fadeOutInitial, 120);
+    } else {
+      root.classList.remove('veil-on');
+    }
+  }
+
+  /* ---------- 3. 无刷新 PJAX 转场核心 ---------- */
+  var CAN_PJAX = (location.protocol === 'http:' || location.protocol === 'https:') &&
+                 typeof window.fetch === 'function' &&
+                 typeof window.DOMParser === 'function' &&
+                 !!(window.history && window.history.pushState);
+
+  var FADE_MS = 220;
+  var navGen = 0;
+  var pageCache = {};
 
   function sameSite(href) {
-    // 只处理站内页面：github.html / index.html / index.html#about 之类
     var a = document.createElement('a');
     a.href = href;
     if (a.target === '_blank') return false;
-    // file:// 下 host 为空，只要不是 http(s) 外链就当站内
     if (a.protocol === 'http:' || a.protocol === 'https:') {
       return a.host === location.host;
     }
@@ -53,6 +189,125 @@
              e.shiftKey || e.altKey);
   }
 
+  function waitMs(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+
+  function fetchHtml(url) {
+    var cleanUrl = url.split('#')[0];
+    if (pageCache[cleanUrl]) return Promise.resolve(pageCache[cleanUrl]);
+    return fetch(cleanUrl, { credentials: 'same-origin' }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    }).then(function (text) {
+      pageCache[cleanUrl] = text;
+      return text;
+    });
+  }
+
+  function hardNavigate(href) {
+    try { sessionStorage.setItem(LEAVE_KEY, '1'); } catch (e) {}
+    if (veil) veil.classList.add('is-on');
+    setTimeout(function () { location.href = href; }, FADE_MS + 40);
+    setTimeout(function () { if (veil) veil.classList.remove('is-on'); }, FADE_MS + 2000);
+  }
+
+  function pjaxNavigate(href, pushHistory) {
+    var host = document.getElementById('pjaxRoot');
+    if (!CAN_PJAX || !host) {
+      hardNavigate(href);
+      return;
+    }
+
+    var a = document.createElement('a');
+    a.href = href;
+    var targetUrl = a.href;
+    var targetHash = a.hash || '';
+    var token = ++navGen;
+
+    if (veil) veil.classList.add('is-on');
+
+    // 黑幕淡入与 HTML fetch 并行进行，最大化缩减视觉等待
+    Promise.all([
+      fetchHtml(targetUrl),
+      waitMs(FADE_MS)
+    ]).then(function (res) {
+      if (token !== navGen) return;
+      var htmlText = res[0];
+      var parsed = new DOMParser().parseFromString(htmlText, 'text/html');
+      var nextRoot = parsed.getElementById('pjaxRoot');
+      if (!nextRoot) throw new Error('Missing #pjaxRoot in target page');
+
+      var pageKey = detectPageKey(parsed);
+      var manifest = PAGE_MANIFEST[pageKey] || PAGE_MANIFEST.home;
+
+      // 1) 彻底销毁旧页动画/监听/定时器（音频引擎不受任何影响！）
+      teardownPage();
+
+      // 2) 更新标题、历史记录与导航栏选中态
+      if (parsed.title) document.title = parsed.title;
+      if (pushHistory) {
+        try { history.pushState({ url: targetUrl }, '', targetUrl); } catch (e) {}
+      }
+      if (window.NCJNav && window.NCJNav.sync) {
+        window.NCJNav.sync(parsed);
+      }
+
+      // 3) 替换主内容区（仅替换 #pjaxRoot，保留 #navbar、.bgm-toggle 与全局音频）
+      host.setAttribute('data-page', pageKey);
+      host.innerHTML = nextRoot.innerHTML;
+
+      // 若配置了外部图床，立即刷新静态图片 src/srcset
+      if (window.ncjHydrateStaticAssets) window.ncjHydrateStaticAssets();
+
+      // 4) 定位滚动位置
+      root.style.scrollBehavior = 'auto';
+      if (targetHash) {
+        var anchor = document.getElementById(targetHash.slice(1));
+        if (anchor) anchor.scrollIntoView();
+        else window.scrollTo(0, 0);
+      } else {
+        window.scrollTo(0, 0);
+      }
+      root.style.scrollBehavior = '';
+
+      // 5) 加载目标页缺失脚本，再按序执行目标页模块
+      deferModuleRun = true;
+      return loadScriptsSequential(manifest.scripts).then(function () {
+        deferModuleRun = false;
+        if (token !== navGen) return;
+
+        manifest.modules.forEach(function (modName) {
+          runModule(modName);
+        });
+
+        if (window.NCJMotion && window.NCJMotion.refreshPage) {
+          window.NCJMotion.refreshPage(makeCtx());
+        }
+        if (window.NCJNav && window.NCJNav.updateProgress) {
+          window.NCJNav.updateProgress();
+        }
+        if (window.ScrollTrigger && window.ScrollTrigger.refresh) {
+          setTimeout(function () {
+            if (token === navGen) window.ScrollTrigger.refresh();
+          }, 80);
+        }
+
+        // 6) 黑幕淡出，展现新页面
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            if (veil) veil.classList.remove('is-on');
+          });
+        });
+      });
+    }).catch(function () {
+      deferModuleRun = false;
+      if (token !== navGen) return;
+      hardNavigate(targetUrl);
+    });
+  }
+
+  /* 拦截站内链接点击 */
   document.addEventListener('click', function (e) {
     if (!isPlainClick(e)) return;
     var el = e.target;
@@ -63,12 +318,11 @@
     if (!el || el.tagName !== 'A') return;
 
     var href = el.getAttribute('href');
-    if (!href || href.charAt(0) === '#') return;          // 同页锚点：交给平滑滚动
+    if (!href || href.charAt(0) === '#') return;
     if (el.target === '_blank' || el.hasAttribute('download')) return;
     if (!sameSite(href)) return;
     if (el.classList.contains('no-transition')) return;
 
-    // 目标就是当前页面（只差 hash）→ 不拦截
     var a = document.createElement('a');
     a.href = href;
     if (a.pathname === location.pathname && a.search === location.search) {
@@ -77,18 +331,20 @@
     }
 
     e.preventDefault();
-    try { sessionStorage.setItem(LEAVE_KEY, '1'); } catch (err) {}
-
-    veil.classList.add('is-on');                          // 黑幕淡入
-    setTimeout(function () { location.href = href; }, FADE + 40);
-
-    // 兜底：万一跳转被拦下（比如断网），把黑幕收回去
-    setTimeout(function () { veil.classList.remove('is-on'); }, FADE + 2000);
+    pjaxNavigate(href, true);
   });
 
-  /* ---------- 3. 前进/后退：别让黑幕留着 ---------- */
+  /* 浏览器前进 / 后退也走无缝 PJAX，音乐同样不断 */
+  if (CAN_PJAX) {
+    try { history.replaceState({ url: location.href }, '', location.href); } catch (e) {}
+    window.addEventListener('popstate', function () {
+      pjaxNavigate(location.href, false);
+    });
+  }
+
+  /* bfcache 恢复保护 */
   window.addEventListener('pageshow', function (e) {
-    if (e.persisted) {                                    // 从浏览器缓存恢复
+    if (e.persisted && veil) {
       root.classList.remove('veil-on');
       veil.classList.remove('is-on');
       try { sessionStorage.removeItem(LEAVE_KEY); } catch (err) {}

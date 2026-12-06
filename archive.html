@@ -10,7 +10,7 @@
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
-  <link rel="stylesheet" href="css/style.css?v=121" />
+  <link rel="stylesheet" href="css/style.css?v=122" />
   <!-- 同步执行：上一页点了站内链接时，新页面第一帧就用黑幕盖住，避免闪白 -->
   <script>
     try {
@@ -25,9 +25,6 @@
 
   <!-- 页面转场黑幕（默认透明，由 transition.js 控制） -->
   <div class="page-veil" id="pageVeil" aria-hidden="true"></div>
-
-  <!-- 漂浮粒子背景：与主页同款，固定铺满视口、位于内容之下 -->
-  <canvas class="bg-particles" id="bgParticles" aria-hidden="true"></canvas>
 
   <!-- 顶部菜单栏（与主页一致，ARCHIVE 为当前页） -->
   <header class="navbar" id="navbar">
@@ -46,6 +43,10 @@
       <span class="bar"></span><span class="bar"></span><span class="bar"></span>
     </button>
   </header>
+
+  <div id="pjaxRoot" data-page="archive">
+  <!-- 漂浮粒子背景：与主页同款，固定铺满视口、位于内容之下 -->
+  <canvas class="bg-particles" id="bgParticles" aria-hidden="true"></canvas>
 
   <!-- 主体：ARCHIVE 页
        1) SECTION 05 / ARCHIVE / 欢迎你加入我们 逐字打字入场
@@ -174,18 +175,20 @@
     </div>
     <div class="fl-copy">© 2026 YUNSHANGNANCHEN</div>
   </footer>
+  </div>
 
   <script src="vendor/gsap.min.js"></script>
   <script src="vendor/ScrollTrigger.min.js"></script>
-  <script src="js/media-config.js?v=1"></script>
+  <script src="js/media-config.js?v=2"></script>
   <script src="js/typewriter-sfx.js?v=1"></script>
-  <script src="js/particles.js?v=3"></script>
-  <script src="js/transition.js?v=2"></script>
-  <script src="js/nav.js?v=2"></script>
-  <script src="js/bgm.js?v=11"></script>
-  <script src="js/archive.js?v=47"></script>
+  <script src="js/audio-engine.js?v=1"></script>
+  <script src="js/transition.js?v=3"></script>
+  <script src="js/nav.js?v=3"></script>
+  <script src="js/bgm.js?v=12"></script>
+  <script src="js/particles.js?v=4"></script>
+  <script src="js/archive.js?v=48"></script>
   <script src="js/gallery-list.js?v=2"></script>
-  <script src="js/gallery.js?v=9"></script>
-  <script src="js/motion.js?v=1"></script>
+  <script src="js/gallery.js?v=10"></script>
+  <script src="js/motion.js?v=2"></script>
 </body>
 </html>

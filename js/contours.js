@@ -6,8 +6,10 @@
 (function () {
   'use strict';
 
+  function initContours(pageCtx) {
   var cvs = document.getElementById('bgContours');
-  if (!cvs || !cvs.getContext) return;
+  if (!cvs || !cvs.getContext) return null;
+  var signal = pageCtx && pageCtx.signal;
 
   var doc = document;
   var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -143,7 +145,19 @@
       size();
       if (reduce) draw(4.2);
     }, 180);
-  });
+  }, signal ? { signal: signal } : undefined);
 
   start();
+
+  return function cleanup() {
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    clearTimeout(rt);
+  };
+  }
+
+  if (window.NCJPage && window.NCJPage.define) {
+    window.NCJPage.define('contours', initContours);
+  } else {
+    initContours({});
+  }
 })();

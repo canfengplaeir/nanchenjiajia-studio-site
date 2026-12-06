@@ -13,7 +13,13 @@
 (function () {
   'use strict';
 
+  function initArchive(pageCtx) {
   var doc = document;
+  if (!doc.querySelector('.archive-page')) return null;
+  doc.documentElement.classList.add('js-on');
+  var signal = pageCtx && pageCtx.signal;
+  var sigOpt = signal ? { signal: signal } : undefined;
+  var sigPassive = signal ? { passive: true, signal: signal } : { passive: true };
   var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var hasGsap = typeof window.gsap !== 'undefined';
 
@@ -77,7 +83,7 @@
   }
   window.addEventListener('resize', function () {
     if (centered) centerX();
-  });
+  }, sigOpt);
 
   /* 光标：每帧跟着「已经打出来的最后一个字」跑 */
   var carets = [];
@@ -571,7 +577,7 @@
         });
         while (trail.length > TRAIL_MAX) trail.shift();
       }
-    }, { passive: true });
+    }, sigPassive);
 
     window.addEventListener('resize', function () {
       clearTimeout(rt);
@@ -585,9 +591,16 @@
           fail();
         }
       }, 220);
-    });
+    }, sigOpt);
 
-    return { start: start };
+    return {
+      start: start,
+      stop: function () {
+        playing = false;
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        clearTimeout(rt);
+      }
+    };
   }
 
   /* ============================================================
@@ -595,10 +608,11 @@
      ============================================================ */
   var logo = createLogo(logoCvs, logoImg);
   var revealed = false;
+  var revealTimer = 0, shiftTimer = 0, fallbackTimer = 0;
 
   function reveal() {
     revealed = true;
-    setTimeout(function () { if (logo) logo.start(); }, 220);
+    revealTimer = setTimeout(function () { if (logo) logo.start(); }, 220);
   }
 
   function showAll() {                              /* 兜底：把字直接亮出来 */
@@ -625,15 +639,29 @@
     }
   }
 
-  runTyping(function () {
-    setTimeout(function () { shiftLeft(reveal); }, 300);   /* 打完停顿一下再左移 */
+  var typingTL = runTyping(function () {
+    shiftTimer = setTimeout(function () { shiftLeft(reveal); }, 300);
   });
 
-  /* 8 秒还没走完（GSAP 没加载、后台标签页被节流、rAF 不回调……）就直接收尾，
-     免得用户盯着一片空白。两步都自带幂等保护，重复调用没有副作用。 */
-  setTimeout(function () {
+  fallbackTimer = setTimeout(function () {
     toFinalLayout();
     showAll();
     reveal();
   }, 8000);
+
+  return function cleanup() {
+    if (typingTL) typingTL.kill();
+    if (hasGsap && window.gsap && window.gsap.ticker) gsap.ticker.remove(syncCarets);
+    if (logo && logo.stop) logo.stop();
+    clearTimeout(revealTimer);
+    clearTimeout(shiftTimer);
+    clearTimeout(fallbackTimer);
+  };
+  }
+
+  if (window.NCJPage && window.NCJPage.define) {
+    window.NCJPage.define('archive', initArchive);
+  } else {
+    initArchive({});
+  }
 })();

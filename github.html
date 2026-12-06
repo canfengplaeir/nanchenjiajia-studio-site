@@ -10,7 +10,7 @@
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
-  <link rel="stylesheet" href="css/style.css?v=121" />
+  <link rel="stylesheet" href="css/style.css?v=122" />
   <script>
     /* 同步执行：上一页点了站内链接时，新页面第一帧就用黑幕盖住，避免闪白 */
     try {
@@ -43,6 +43,7 @@
     </button>
   </header>
 
+  <div id="pjaxRoot" data-page="github">
   <main class="gh-page">
 
     <!-- 上排：左边竖条切换器 / 名字头像 / 右边贡献表 -->
@@ -132,16 +133,19 @@
 
   <!-- 等高线背景：固定铺满视口，位于内容之下，缓慢流动 -->
   <canvas class="bg-contours" id="bgContours" aria-hidden="true"></canvas>
+  </div>
 
   <script src="vendor/gsap.min.js"></script>
   <script src="vendor/ScrollTrigger.min.js"></script>
-  <script src="js/media-config.js?v=1"></script>
-  <script src="js/contours.js?v=1"></script>
-  <script src="js/github.js?v=15"></script>
-  <script src="js/github-anim.js?v=2"></script>
-  <script src="js/transition.js?v=2"></script>
-  <script src="js/nav.js?v=2"></script>
-  <script src="js/bgm.js?v=11"></script>
-  <script src="js/motion.js?v=1"></script>
+  <script src="js/media-config.js?v=2"></script>
+  <script src="js/typewriter-sfx.js?v=1"></script>
+  <script src="js/audio-engine.js?v=1"></script>
+  <script src="js/transition.js?v=3"></script>
+  <script src="js/nav.js?v=3"></script>
+  <script src="js/bgm.js?v=12"></script>
+  <script src="js/contours.js?v=2"></script>
+  <script src="js/github.js?v=16"></script>
+  <script src="js/github-anim.js?v=3"></script>
+  <script src="js/motion.js?v=2"></script>
 </body>
 </html>

@@ -88,6 +88,7 @@
       else el.setAttribute('src', url);
     });
   }
+  window.ncjHydrateStaticAssets = hydrateStaticAssets;
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', hydrateStaticAssets);
   } else {

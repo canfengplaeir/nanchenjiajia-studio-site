@@ -185,42 +185,50 @@
   }
 
   /* ---------- 5. STUDIO 专辑封面细腻 3D 微倾 + 单色高光扫掠 ---------- */
-  if (FINE_POINTER) {
+  function bindAlbumTilt() {
+    if (!FINE_POINTER) return;
     var cover = doc.querySelector('.album-cover');
-    if (cover) {
-      var sheen = doc.createElement('span');
+    if (!cover || cover.dataset.tiltBound) return;
+    cover.dataset.tiltBound = '1';
+
+    var sheen = cover.querySelector('.album-cover-sheen');
+    if (!sheen) {
+      sheen = doc.createElement('span');
       sheen.className = 'album-cover-sheen';
       sheen.setAttribute('aria-hidden', 'true');
       cover.appendChild(sheen);
-
-      cover.addEventListener('pointermove', function (e) {
-        var r = cover.getBoundingClientRect();
-        if (!r.width || !r.height) return;
-        var px = (e.clientX - r.left) / r.width;
-        var py = (e.clientY - r.top) / r.height;
-        var rx = ((0.5 - py) * 7.5).toFixed(2);
-        var ry = ((px - 0.5) * 7.5).toFixed(2);
-        cover.style.setProperty('--rx', rx + 'deg');
-        cover.style.setProperty('--ry', ry + 'deg');
-        cover.style.setProperty('--glx', (px * 100).toFixed(1) + '%');
-        cover.style.setProperty('--gly', (py * 100).toFixed(1) + '%');
-        cover.classList.add('is-tilting');
-      }, { passive: true });
-
-      cover.addEventListener('pointerleave', function () {
-        cover.classList.remove('is-tilting');
-        cover.style.setProperty('--rx', '0deg');
-        cover.style.setProperty('--ry', '0deg');
-      });
     }
+
+    cover.addEventListener('pointermove', function (e) {
+      var r = cover.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var px = (e.clientX - r.left) / r.width;
+      var py = (e.clientY - r.top) / r.height;
+      var rx = ((0.5 - py) * 7.5).toFixed(2);
+      var ry = ((px - 0.5) * 7.5).toFixed(2);
+      cover.style.setProperty('--rx', rx + 'deg');
+      cover.style.setProperty('--ry', ry + 'deg');
+      cover.style.setProperty('--glx', (px * 100).toFixed(1) + '%');
+      cover.style.setProperty('--gly', (py * 100).toFixed(1) + '%');
+      cover.classList.add('is-tilting');
+    }, { passive: true });
+
+    cover.addEventListener('pointerleave', function () {
+      cover.classList.remove('is-tilting');
+      cover.style.setProperty('--rx', '0deg');
+      cover.style.setProperty('--ry', '0deg');
+    });
   }
+  bindAlbumTilt();
 
   /* ---------- 6. 分区标题与友情链接页脚滚动编排入场 ---------- */
-  if (HAS_GSAP && window.ScrollTrigger) {
+  function initScrollReveals() {
+    if (!HAS_GSAP || !window.ScrollTrigger) return;
     gsap.registerPlugin(ScrollTrigger);
 
-    // 作品墙 / ARCHIVE 画廊表头：标题顺滑浮现 + 底线自左向右拉开
     doc.querySelectorAll('.works-head, .arc-gal-head').forEach(function (head) {
+      if (head.dataset.revealBound) return;
+      head.dataset.revealBound = '1';
       head.classList.add('has-reveal');
       gsap.fromTo(head,
         { y: 18, autoAlpha: 0 },
@@ -236,8 +244,9 @@
         });
     });
 
-    // 内页独立友情链接页脚：表头 + 4 列分组依次浮现
     doc.querySelectorAll('.footer--links').forEach(function (foot) {
+      if (foot.dataset.revealBound) return;
+      foot.dataset.revealBound = '1';
       var head = foot.querySelector('.fl-head');
       var cols = foot.querySelectorAll('.fl-col');
       var copy = foot.querySelector('.fl-copy');
@@ -259,13 +268,13 @@
         .to(cols, { y: 0, autoAlpha: 1, duration: 0.65, ease: 'power3.out', stagger: 0.08, clearProps: 'transform' }, 0.12)
         .to(copy, { y: 0, autoAlpha: 1, duration: 0.6, ease: 'power2.out', clearProps: 'transform' }, 0.35);
     });
-
-    window.addEventListener('load', function () {
-      ScrollTrigger.refresh();
-    });
+  }
+  initScrollReveals();
+  if (HAS_GSAP && window.ScrollTrigger) {
+    window.addEventListener('load', function () { ScrollTrigger.refresh(); });
   }
 
-  /* 对外暴露微调接口，供动态 DOM 挂载后补绑磁吸 */
+  /* 对外暴露微调接口，供动态 DOM 挂载或 PJAX 切页后复用 */
   window.NCJMotion = {
     refreshMagnetics: function () {
       if (!FINE_POINTER) return;
@@ -285,6 +294,21 @@
           el.style.setProperty('--my', '0px');
         });
       });
+    },
+    refreshPage: function () {
+      if (navbar) navbar.classList.toggle('is-scrolled', (window.scrollY || 0) > 24);
+      if (typeof ring !== 'undefined' && ring) {
+        ring.classList.remove('is-link', 'is-media', 'is-down');
+        if (typeof labelEl !== 'undefined' && labelEl) labelEl.textContent = '';
+        lastMode = '';
+        lastLabel = '';
+      }
+      if (typeof initMagnetics === 'function') {
+        initMagnetics();
+        setTimeout(initMagnetics, 220);
+      }
+      bindAlbumTilt();
+      initScrollReveals();
     }
   };
 })();

@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
   <link rel="preload" as="image" type="image/webp" href="assets/hero.webp" media="(min-width: 721px)" />
   <link rel="preload" as="image" type="image/webp" href="assets/hero-mobile.webp" media="(max-width: 720px)" />
-  <link rel="stylesheet" href="css/style.css?v=121" />
+  <link rel="stylesheet" href="css/style.css?v=122" />
   <script>
     /* 同步执行：上一页点了站内链接时，新页面第一帧就用黑幕盖住，避免闪白 */
     try {
@@ -27,20 +27,7 @@
   <!-- 页面转场黑幕（默认透明，由 transition.js 控制） -->
   <div class="page-veil" id="pageVeil" aria-hidden="true"></div>
 
-  <!-- 开场动画：纯黑底 + 漂浮粒子，两行文字各自从口子中上滑，下部约 1/6 被遮 -->
-  <div class="intro" id="intro">
-    <canvas class="intro-particles" id="introParticles"></canvas>
-    <div class="intro-text">
-      <div class="intro-mask intro-mask-1">
-        <p class="intro-line-1">WELCOME TO MY WEBSITE</p>
-      </div>
-      <div class="intro-mask intro-mask-2">
-        <p class="intro-line-2">YUNSHANGNANCHEN</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- 顶部菜单栏 -->
+  <!-- 顶部菜单栏（常驻外壳：PJAX 跨页不重建，音乐按钮与动效全程不断档） -->
   <header class="navbar" id="navbar">
     <a class="brand" href="#about" aria-label="前往关于我">NANCHEN JIAJIA</a>
     <a class="logo" href="archive.html" aria-label="ARCHIVE">
@@ -57,6 +44,20 @@
       <span class="bar"></span><span class="bar"></span><span class="bar"></span>
     </button>
   </header>
+
+  <div id="pjaxRoot" data-page="home">
+  <!-- 开场动画：纯黑底 + 漂浮粒子，两行文字各自从口子中上滑，下部约 1/6 被遮 -->
+  <div class="intro" id="intro">
+    <canvas class="intro-particles" id="introParticles"></canvas>
+    <div class="intro-text">
+      <div class="intro-mask intro-mask-1">
+        <p class="intro-line-1">WELCOME TO MY WEBSITE</p>
+      </div>
+      <div class="intro-mask intro-mask-2">
+        <p class="intro-line-2">YUNSHANGNANCHEN</p>
+      </div>
+    </div>
+  </div>
 
   <!-- 首屏：整屏图片；下滑时可视区（hero-frame）上下收窄，
        图片在可视区内始终居中，超出部分被裁切 -->
@@ -117,16 +118,18 @@
 
   <!-- 全站漂浮粒子：固定在窗口上，白色微光点从下往上缓缓浮起 -->
   <canvas class="bg-particles" id="bgParticles" aria-hidden="true"></canvas>
+  </div>
 
   <script src="vendor/gsap.min.js"></script>
   <script src="vendor/ScrollTrigger.min.js"></script>
-  <script src="js/media-config.js?v=1"></script>
+  <script src="js/media-config.js?v=2"></script>
   <script src="js/typewriter-sfx.js?v=1"></script>
-  <script src="js/particles.js?v=3"></script>
-  <script src="js/transition.js?v=2"></script>
-  <script src="js/nav.js?v=2"></script>
-  <script src="js/script.js?v=59"></script>
-  <script src="js/bgm.js?v=11"></script>
-  <script src="js/motion.js?v=1"></script>
+  <script src="js/audio-engine.js?v=1"></script>
+  <script src="js/transition.js?v=3"></script>
+  <script src="js/nav.js?v=3"></script>
+  <script src="js/bgm.js?v=12"></script>
+  <script src="js/particles.js?v=4"></script>
+  <script src="js/script.js?v=60"></script>
+  <script src="js/motion.js?v=2"></script>
 </body>
 </html>

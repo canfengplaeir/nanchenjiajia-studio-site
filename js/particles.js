@@ -5,10 +5,15 @@
    · 遵循 prefers-reduced-motion，标签页切到后台自动停帧省电
    ============================================================ */
 (function () {
+  function initParticles(ctx) {
   const cvs = document.getElementById('bgParticles');
-  if (!cvs || !cvs.getContext) return;
+  if (!cvs || !cvs.getContext) return null;
 
-  const ctx = cvs.getContext('2d');
+  const signal = ctx && ctx.signal;
+  const sigOpt = signal ? { signal: signal } : undefined;
+  const sigPassive = signal ? { passive: true, signal: signal } : { passive: true };
+  const ctx2d = cvs.getContext('2d');
+  const ctxCanvas = ctx2d;
   const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const fine = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
   let W = 0, H = 0, dpr = 1, dots = [], raf = null;
@@ -36,12 +41,12 @@
       ptr.x = nx;
       ptr.y = ny;
       ptr.on = true;
-    }, { passive: true });
+    }, sigPassive);
     document.addEventListener('mouseleave', function () {
       ptr.on = false;
       ptr.vx = 0;
       ptr.vy = 0;
-    });
+    }, sigOpt);
   }
 
   if (!reduce) {
@@ -50,7 +55,7 @@
       const dy = sy - lastScrollY;
       lastScrollY = sy;
       scrollBoost = Math.max(-2.6, Math.min(2.6, scrollBoost - dy * 0.018));
-    }, { passive: true });
+    }, sigPassive);
   }
 
   function resize() {
@@ -83,8 +88,8 @@
   }
 
   function tick() {
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#ffffff';
+    ctxCanvas.clearRect(0, 0, W, H);
+    ctxCanvas.fillStyle = '#ffffff';
 
     const R = 120 * dpr;
     const R2 = R * R;
@@ -123,27 +128,27 @@
       if (p.x >  W + 12 * dpr) p.x = -12 * dpr;
 
       const glow = Math.min(0.28, (Math.abs(p.bx) + Math.abs(p.by)) * 0.08);
-      ctx.globalAlpha = Math.min(0.88, Math.max(0.03, p.a + Math.sin(p.pa) * 0.12 + glow));
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fill();
+      ctxCanvas.globalAlpha = Math.min(0.88, Math.max(0.03, p.a + Math.sin(p.pa) * 0.12 + glow));
+      ctxCanvas.beginPath();
+      ctxCanvas.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctxCanvas.fill();
     }
-    ctx.globalAlpha = 1;
+    ctxCanvas.globalAlpha = 1;
     raf = requestAnimationFrame(tick);
   }
 
   function start() {
     if (reduce) {
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = '#ffffff';
+      ctxCanvas.clearRect(0, 0, W, H);
+      ctxCanvas.fillStyle = '#ffffff';
       for (let i = 0; i < dots.length; i++) {
         const p = dots[i];
-        ctx.globalAlpha = Math.max(0.03, p.a);
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
+        ctxCanvas.globalAlpha = Math.max(0.03, p.a);
+        ctxCanvas.beginPath();
+        ctxCanvas.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctxCanvas.fill();
       }
-      ctx.globalAlpha = 1;
+      ctxCanvas.globalAlpha = 1;
       return;
     }
     if (!raf) tick();
@@ -162,9 +167,21 @@
       seed();
       if (reduce) start();
     }, 150);
-  });
+  }, sigOpt);
   document.addEventListener('visibilitychange', function () {
     if (reduce) return;
     if (document.hidden) stop(); else start();
-  });
+  }, sigOpt);
+
+  return function cleanup() {
+    stop();
+    clearTimeout(resizeTimer);
+  };
+  }
+
+  if (window.NCJPage && window.NCJPage.define) {
+    window.NCJPage.define('particles', initParticles);
+  } else {
+    initParticles({});
+  }
 })();

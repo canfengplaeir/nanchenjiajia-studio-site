@@ -1,8 +1,16 @@
 /* ============================================================
    GSAP（本地 vendor，离线可用）
    ============================================================ */
+(function () {
 const HAS_GSAP = typeof window.gsap !== 'undefined';
 if (HAS_GSAP && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+function initHome(pageCtx) {
+if (!document.getElementById('heroFrame')) return null;
+const signal = pageCtx && pageCtx.signal;
+const sigOpt = signal ? { signal: signal } : undefined;
+const sigPassive = signal ? { passive: true, signal: signal } : { passive: true };
+const homeCleanups = [];
 
 /* ============================================================
    开场动画：黑底 + 漂浮粒子 + 两行文字各自上滑 → 停留 2s → 原方向滑回
@@ -42,12 +50,10 @@ if (HAS_GSAP && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
       // is-entering 期间，滚动接管逻辑不碰这几个元素的 opacity（否则会跟动画抢）
       root.classList.add('is-entering');
       gsap.set(heroImg, { scale: 1.07, autoAlpha: 0.4 });
-      gsap.set(navbar,  { yPercent: -100 });
-      gsap.set(logo,    { autoAlpha: 0, scale: 0.96 });
       gsap.set(caption, { y: 16, autoAlpha: 0 });
       gsap.set(hint,    { autoAlpha: 0 });
 
-      gsap.timeline({
+      const shortTL = gsap.timeline({
         defaults: { ease: 'power2.out' },
         onComplete: function () {
           root.classList.remove('is-entering');
@@ -55,11 +61,10 @@ if (HAS_GSAP && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
           window.dispatchEvent(new Event('scroll'));
         }
       })
-        .to(heroImg, { scale: 1, autoAlpha: 1, duration: 1.2, ease: 'expo.out' }, 0.1)
-        .to(navbar,  { yPercent: 0, duration: 0.9, ease: 'expo.out' }, 0.15)
-        .to(caption, { y: 0, autoAlpha: 1, duration: 0.8 }, 0.55)
-        .to(logo,    { autoAlpha: 1, scale: 1, duration: 0.7 }, 0.6)
-        .to(hint,    { autoAlpha: 1, duration: 0.6 }, 0.8);
+        .to(heroImg, { scale: 1, autoAlpha: 1, duration: 1.1, ease: 'expo.out' }, 0.06)
+        .to(caption, { y: 0, autoAlpha: 1, duration: 0.75 }, 0.45)
+        .to(hint,    { autoAlpha: 1, duration: 0.55 }, 0.68);
+      homeCleanups.push(function () { shortTL.kill(); });
     }
     return;
   }
@@ -124,7 +129,7 @@ if (HAS_GSAP && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
   }
 
   fitText();
-  window.addEventListener('resize', fitText);
+  window.addEventListener('resize', fitText, sigOpt);
 
   /* ---------- 全屏随机漂浮粒子 ---------- */
   const cvs = document.getElementById('introParticles');
@@ -179,7 +184,8 @@ if (HAS_GSAP && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
     resize();
     seed();
     tick();
-    window.addEventListener('resize', function () { resize(); seed(); });
+    window.addEventListener('resize', function () { resize(); seed(); }, sigOpt);
+    homeCleanups.push(function () { if (raf) cancelAnimationFrame(raf); });
   }
 
   /* ---------- 无 GSAP 时的兜底（正常不会走到） ---------- */
@@ -263,9 +269,16 @@ if (HAS_GSAP && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
     if (tl.time() < OUT) tl.seek('out');
   }
   intro.addEventListener('click', skip);
-  window.addEventListener('wheel', skip, { once: true, passive: true });
-  window.addEventListener('touchstart', skip, { once: true, passive: true });
-  window.addEventListener('keydown', skip, { once: true });
+  window.addEventListener('wheel', skip, signal ? { once: true, passive: true, signal: signal } : { once: true, passive: true });
+  window.addEventListener('touchstart', skip, signal ? { once: true, passive: true, signal: signal } : { once: true, passive: true });
+  window.addEventListener('keydown', skip, signal ? { once: true, signal: signal } : { once: true });
+  homeCleanups.push(function () {
+    tl.kill();
+    if (raf) cancelAnimationFrame(raf);
+    root.classList.remove('is-intro');
+    if (navbar) gsap.set(navbar, { yPercent: 0 });
+    if (logo) gsap.set(logo, { autoAlpha: 1, scale: 1 });
+  });
 })();
 
 /* ============================================================
@@ -320,11 +333,12 @@ if (HAS_GSAP && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
         ty = ((e.clientY / window.innerHeight) - 0.5) * -9;
       }
       if (!pRaf) pRaf = requestAnimationFrame(tickMouseParallax);
-    }, { passive: true });
+    }, sigPassive);
     document.addEventListener('mouseleave', function () {
       tx = 0; ty = 0;
       if (!pRaf) pRaf = requestAnimationFrame(tickMouseParallax);
-    });
+    }, sigOpt);
+    homeCleanups.push(function () { if (pRaf) cancelAnimationFrame(pRaf); });
   }
 
   function update() {
@@ -352,9 +366,9 @@ if (HAS_GSAP && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
 
   window.addEventListener('scroll', function () {
     if (!ticking) { ticking = true; requestAnimationFrame(update); }
-  }, { passive: true });
+  }, sigPassive);
 
-  window.addEventListener('resize', update);
+  window.addEventListener('resize', update, sigOpt);
   update();
 })();
 
@@ -837,7 +851,7 @@ if (HAS_GSAP && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
   let aboutSeen = false;
 
   // 打字 + 像素打印 + 头像入场：只在首次进入视口时触发一次
-  gsap.timeline({
+  const aboutTL = gsap.timeline({
     scrollTrigger: {
       trigger: '.about', start: 'top 78%', once: true,
       onEnter: function () {
@@ -849,6 +863,14 @@ if (HAS_GSAP && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
     }
   })
     .to(avatar, { y: 0, autoAlpha: 1, scale: 1, duration: 0.9, ease: 'power3.out' });
+
+  homeCleanups.push(function () {
+    typeToken++;
+    avatarGen++;
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (printTl) { printTl.kill(); printTl = null; }
+    aboutTL.kill();
+  });
 
 })();
 
@@ -865,4 +887,18 @@ if (HAS_GSAP && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
     box.classList.add('is-fallback');
     box.textContent = 'N';          // 改成你名字的首字母
   }, { once: true });
+})();
+
+return function cleanupHome() {
+  while (homeCleanups.length) {
+    try { homeCleanups.pop()(); } catch (e) {}
+  }
+};
+}
+
+if (window.NCJPage && window.NCJPage.define) {
+  window.NCJPage.define('home', initHome);
+} else {
+  initHome({});
+}
 })();

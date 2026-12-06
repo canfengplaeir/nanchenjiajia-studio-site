@@ -343,6 +343,13 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   will-change: transform, opacity;
 }
 .bgm-toggle:hover .bgm-tri { border-left-color: var(--white); }
+.bgm-toggle.is-loading .bgm-tri {
+  animation: bgmLoadPulse 0.75s ease-in-out infinite;
+}
+@keyframes bgmLoadPulse {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 1; }
+}
 
 /* 桌面端悬浮 BGM 按钮时，下方极淡浮出当前曲目名 */
 @media (hover: hover) and (min-width: 721px) {

@@ -7,9 +7,13 @@
 (function () {
   'use strict';
 
+  function initGallery(pageCtx) {
   var doc = document;
   var sec = doc.getElementById('arcGallery');
-  if (!sec) return;
+  if (!sec) return null;
+  var signal = pageCtx && pageCtx.signal;
+  var sigOpt = signal ? { signal: signal } : undefined;
+  var sigActive = signal ? { passive: false, signal: signal } : { passive: false };
 
   var stage   = sec.querySelector('.arc-gal-stage');
   var rowsEl  = sec.querySelector('.arc-gal-rows');
@@ -196,16 +200,19 @@
   }
 
   /* ---------- 4b) 相册铺满视口时暂停粒子 Logo 物理计算 ---------- */
+  var galIO = null;
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (es) {
+    galIO = new IntersectionObserver(function (es) {
       var e = es[0];
       doc.documentElement.classList.toggle('gal-on', e.intersectionRatio > 0.8);
-    }, { threshold: [0, 0.8, 1] }).observe(sec);
+    }, { threshold: [0, 0.8, 1] });
+    galIO.observe(sec);
   }
 
   /* ---------- 5) 懒加载观察 ---------- */
+  var io = null;
   if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (es) {
+    io = new IntersectionObserver(function (es) {
       for (var i = 0; i < es.length; i++) {
         if (!es[i].isIntersecting) continue;
         loadOne(es[i].target);
@@ -226,12 +233,12 @@
       measure();
       if (st) { st.refresh(); apply(st.scroll() - st.start); }
     }, 200);
-  });
+  }, sigOpt);
 
   window.addEventListener('load', function () {
     measure();
     if (st) { st.refresh(); apply(st.scroll() - st.start); }
-  });
+  }, sigOpt);
 
   /* ============================================================
      7) ARCHIVE 画廊灯箱（与 STUDIO 复用同一套 .work-lb 极简视觉）
@@ -412,12 +419,30 @@
     lbWheelLock = true;
     lbNext(e.deltaY > 0 ? 1 : -1);
     setTimeout(function () { lbWheelLock = false; }, 240);
-  }, { passive: false });
+  }, sigActive);
 
   window.addEventListener('keydown', function (e) {
     if (!lbOpen) return;
     if (e.key === 'Escape') closeLightbox();
     else if (e.key === 'ArrowRight') lbNext(1);
     else if (e.key === 'ArrowLeft') lbNext(-1);
-  });
+  }, sigOpt);
+
+  return function cleanup() {
+    closeLightbox();
+    if (st) st.kill();
+    if (io) io.disconnect();
+    if (galIO) galIO.disconnect();
+    if (skewRaf) cancelAnimationFrame(skewRaf);
+    clearTimeout(rt);
+    if (lightbox && lightbox.parentNode) lightbox.parentNode.removeChild(lightbox);
+    lightbox = null;
+  };
+  }
+
+  if (window.NCJPage && window.NCJPage.define) {
+    window.NCJPage.define('gallery', initGallery);
+  } else {
+    initGallery({});
+  }
 })();

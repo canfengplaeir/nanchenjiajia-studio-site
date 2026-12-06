@@ -7,7 +7,8 @@
 (function () {
   'use strict';
 
-  var SRC   = 'assets/audio/featherfall.mp3';
+  var SRC   = window.ncjAsset ? window.ncjAsset('audio', 'featherfall.mp3') : 'assets/audio/featherfall.mp3';
+  var DEFAULT_TITLE = 'Featherfall — Aaron Cherof';
   var STORE = 'ncj:bgm';
 
   /* 进站自动播放开关
@@ -26,7 +27,8 @@
     btn.className = 'bgm-toggle';
     btn.setAttribute('aria-label', '网站背景音乐：播放');
     btn.setAttribute('aria-pressed', 'false');
-    btn.title = '背景音乐';
+    btn.title = DEFAULT_TITLE;
+    btn.setAttribute('data-tip', DEFAULT_TITLE);
     btn.innerHTML =
       '<span class="bgm-tri" aria-hidden="true"></span>' +
       '<span class="bgm-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>';
@@ -109,11 +111,12 @@
       }
     }
 
-    /* ---- 音频 ---- */
+    /* ---- 音频（改用 metadata 按需加载，避免首屏偷跑 5MB 流量） ---- */
     var audio = new Audio();
+    if (window.ncjIsRemoteUrl && window.ncjIsRemoteUrl(SRC)) audio.crossOrigin = 'anonymous';
     audio.src = SRC;
     audio.loop = true;
-    audio.preload = 'auto';
+    audio.preload = 'metadata';
     audio.volume = 0.45;
     window.__siteBgmAudio = audio;   // 防止被回收
 
@@ -143,14 +146,23 @@
     if (followTrack) {
       audio.loop = false;
       audio.volume = 1;
+      if (window.ncjIsRemoteUrl && window.ncjIsRemoteUrl(track.src)) audio.crossOrigin = 'anonymous';
+      else audio.removeAttribute('crossorigin');
       audio.src = track.src;
-      if (track.title) btn.title = '正在播放：' + track.title;
+      if (track.title) {
+        btn.title = '正在播放：' + track.title;
+        btn.setAttribute('data-tip', track.title);
+      }
     }
 
     var lastPlaying = false;
-    function setUI(playing) {
+    function setUI(playing, trackLabel) {
       btn.classList.toggle('is-playing', playing);
       btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+      if (trackLabel) {
+        btn.title = (playing ? '正在播放：' : '已暂停：') + trackLabel;
+        btn.setAttribute('data-tip', trackLabel);
+      }
       btn.setAttribute('aria-label', playing ? '网站背景音乐：播放中，点击暂停' : '网站背景音乐：暂停，点击播放');
       if (playing !== lastPlaying) {          // 只在状态真正变化时播放过渡动画
         lastPlaying = playing;
@@ -345,8 +357,8 @@
       pause: pauseBGM,
       toggle: function () { if (audio.paused) playBGM(); else pauseBGM(); },
       isPlaying: function () { return !audio.paused; },
-      /* 供 STUDIO 页播放器调用：把顶部三角按钮的 UI 同步成「本页曲目在播/暂停」 */
-      syncUI: function (playing) { setUI(!!playing); },
+      /* 供 STUDIO 页播放器调用：把顶部三角按钮的 UI 与提示同步成「本页曲目在播/暂停」 */
+      syncUI: function (playing, trackLabel) { setUI(!!playing, trackLabel); },
       /* 供 STUDIO 页判断：本页是否有自己的播放器（决定按钮控制谁） */
       hasPlayer: hasPlayer
     };

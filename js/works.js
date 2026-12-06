@@ -1,10 +1,10 @@
 /* ============================================================
-   works.js — STUDIO 页「作品图片墙」
-   ① 每次加载把图库洗牌，顺序随机；
-   ② 每张图按自己的真实宽高比算高度 → 画面完整显示，正常不裁切；
-   ③ 横向作品按比例随机跨两列，形成大小错落（瀑布流，最短列优先落位）；
-   ④ 列数随容器宽度在 6 / 5 / 4 / 3 / 2 之间切换，尺寸全部实时算；
-   ⑤ 滚到视口内逐块上浮（IntersectionObserver，CSS 负责过渡）。
+   works.js — STUDIO 页「作品图片墙」+ 极简灯箱
+   ① 每次加载洗牌，也支持点击 SHUFFLE 按钮重新随机排列；
+   ② 按真实宽高比排瀑布流，横向作品按比例跨两列；
+   ③ 缩略图使用 WebP 懒加载 + 暗色骨架占位，点开灯箱先以缩略图垫底，
+      高清图加载解码完成后无缝切换，并显示真实作品名与计数；
+   ④ 支持键盘（Enter/Space/←/→/Esc）、滚轮与移动端左右滑屏切换。
    ============================================================ */
 (function () {
   'use strict';
@@ -13,18 +13,20 @@
   var grid = document.getElementById('worksGrid');
   if (!root || !grid) return;
 
-  var DIR   = root.getAttribute('data-works') || 'assets/works-thumb/';   /* 缩略图目录 */
-  var FULL_DIR = 'assets/works/';                                          /* 原图目录（灯箱大图） */
-  var COUNT = parseInt(root.getAttribute('data-work-count'), 10) || 84;
-  var EXT   = root.getAttribute('data-ext') || 'jpg';
+  var DIR      = root.getAttribute('data-works') || 'assets/works-thumb/';
+  var FULL_DIR = 'assets/works/';
+  var COUNT    = parseInt(root.getAttribute('data-work-count'), 10) || 63;
+  var EXT      = root.getAttribute('data-ext') || 'webp';
 
-  /* 作品清单（python tools/works-build.py 生成）：缩略图文件名 + 原图文件名 + 像素尺寸。
-     有了它就能在图片下载完成前把位置算准，图还能继续懒加载。
-     删图后编号有洞也没关系 —— 清单只列实际存在的文件。 */
+  function thumbUrl(file) {
+    return window.ncjAsset ? window.ncjAsset('worksThumb', file) : (DIR + file);
+  }
+  function fullUrl(file) {
+    return window.ncjAsset ? window.ncjAsset('works', file) : (FULL_DIR + file);
+  }
+
   var LIST = (window.NCJ_WORKS && window.NCJ_WORKS.length) ? window.NCJ_WORKS : null;
 
-  /* 跨列策略：横向作品才跨，越宽越该跨 —— 1.55 以上必跨，
-     1.15~1.55 之间约三分之一跨，避免整版都是大图。 */
   function wantsBig(r) {
     if (r > 1.55) return true;
     if (r >= 1.15) return Math.random() < 0.34;
@@ -33,13 +35,11 @@
 
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
 
-  /* 取文件名里的序号，用作角标 */
   function labelOf(file, fallback) {
     var m = String(file).match(/(\d+)/);
     return m ? m[1] : pad(fallback);
   }
 
-  /* Fisher–Yates 洗牌：返回 0..n-1 的随机序列 */
   function shuffleArr(n) {
     var a = [], i, j, t;
     for (i = 0; i < n; i++) a.push(i);
@@ -50,7 +50,6 @@
     return a;
   }
 
-  /* 列数与间距随容器宽度走 */
   function colsFor(w) {
     if (w >= 1240) return 6;
     if (w >= 1000) return 5;
@@ -60,10 +59,8 @@
   }
   function gapFor(w) { return w >= 900 ? 14 : (w >= 620 ? 11 : 8); }
 
-  /* 每项：{ el, ratio, big }  ratio = 宽 / 高 */
   var items = [];
 
-  /* ---------- 按比例排瀑布流 ---------- */
   function layout() {
     var W = grid.clientWidth;
     if (!W || !items.length) return;
@@ -76,19 +73,15 @@
     var bottoms = [], i, c;
     for (i = 0; i < N; i++) bottoms.push(0);
 
-    /* 跨列时允许的最大错位：两列高差超过这个值就不跨，宁可退回单列也不留洞 */
     var TOL = Math.min(colW * 0.34, 68);
 
     for (i = 0; i < items.length; i++) {
       var it = items[i];
       var span = 1, col = 0, top = 0;
 
-      /* 先定最短列 —— 单列和跨列都从它出发，保证不会有哪一列被落下 */
       var c1 = 0;
       for (c = 1; c < N; c++) if (bottoms[c] < bottoms[c1] - 0.5) c1 = c;
 
-      /* 想跨列的作品：只考虑「最短列 + 它的相邻列」这一对，
-         两列高差在容差内才真的跨（跨过去会在矮的那列留一个 ≤TOL 的小口子） */
       if (it.big && N >= 3) {
         var best = -1, bestTop = Infinity, bestSpread = Infinity;
         var starts = [];
@@ -111,7 +104,6 @@
       var w = span === 1 ? colW : colW * 2 + G;
       var h = w / it.ratio;
 
-      /* 极端长图 / 极宽图限高，多出来的裁掉（比例夸张时才会走到这一步） */
       var maxH = colW * (span === 1 ? 2.05 : 1.6);
       var crop = h > maxH;
       if (crop) h = maxH;
@@ -154,8 +146,6 @@
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.02 });
   }
 
-  /* 兜底扫描：少数环境（旧 WebView、部分无头环境）IntersectionObserver
-     不一定按预期回调，滚动时再按位置补一次，保证图片不会一直隐形。 */
   function sweep() {
     if (!left) return;
     var els = grid.children;
@@ -180,31 +170,45 @@
 
   /* ---------- 注入图片 ---------- */
   function build() {
+    if (io) io.disconnect();
+
     var total = LIST ? LIST.length : COUNT;
     var order = shuffleArr(total);
     var frag = document.createDocumentFragment();
     items = [];
 
     for (var i = 0; i < order.length; i++) {
-      var rec  = LIST ? LIST[order[i]] : null;
-      var file = rec ? rec.f : ('w' + pad(order[i] + 1) + '.' + EXT);
-      var full = rec && rec.full ? (FULL_DIR + rec.full) : null;   /* 原图大图路径 */
+      var rec   = LIST ? LIST[order[i]] : null;
+      var file  = rec ? rec.f : ('w' + pad(order[i] + 1) + '.' + EXT);
+      var thumb = thumbUrl(file);
+      var full  = rec && rec.full ? fullUrl(rec.full) : null;
       var title = rec && rec.t ? rec.t : '';
       var ratio = rec ? (rec.w / rec.h) : 1;
       var label = labelOf(file, order[i] + 1);
 
       var fig = document.createElement('figure');
-      fig.className = 'work';
+      fig.className = 'work is-loading';
       fig.style.setProperty('--d', ((i % 12) * 0.045).toFixed(3) + 's');
       if (full) fig.setAttribute('data-full', full);
       if (title) fig.setAttribute('data-title', title);
       fig.tabIndex = 0;
+      fig.setAttribute('role', 'button');
+      fig.setAttribute('aria-label', '查看作品：' + (title || ('作品 ' + label)));
 
       var img = document.createElement('img');
-      img.alt = '作品 ' + label;
+      img.alt = title || ('作品 ' + label);
       img.decoding = 'async';
-      img.loading = 'lazy';            /* 位置已经排好，图片慢慢来 */
-      img.src = DIR + file;
+      img.loading = 'lazy';
+      img.src = thumb;
+
+      (function (fEl, imEl) {
+        function done() { fEl.classList.remove('is-loading'); }
+        if (imEl.complete && imEl.naturalWidth) done();
+        else {
+          imEl.addEventListener('load', done, { once: true });
+          imEl.addEventListener('error', done, { once: true });
+        }
+      })(fig, img);
 
       var no = document.createElement('span');
       no.className = 'work-no';
@@ -217,11 +221,13 @@
       items.push({
         el: fig,
         img: img,
+        thumb: thumb,
         ratio: ratio,
-        known: !!rec,                  /* 清单里有比值就不用等下载 */
+        known: !!rec,
         big: false,
         full: full,
-        title: title
+        title: title,
+        label: label
       });
     }
 
@@ -231,29 +237,19 @@
     var cnt = document.getElementById('worksCount');
     if (cnt) cnt.textContent = total;
 
-    /* 有清单就直接排；个别没登记的图下载完再补一次 */
-    var ready = false;
-
-    function finish() {
-      if (ready) return;
-      ready = true;
-      for (var k = 0; k < items.length; k++) {
-        items[k].big = wantsBig(items[k].ratio);
-      }
-      layout();
-      grid.classList.add('is-js');
-      left = items.length;
-      for (var m = 0; m < items.length; m++) {
-        if (io) io.observe(items[m].el);
-        else items[m].el.classList.add('is-in');
-      }
-      sweep();
-      window.NCJWorks.ready = true;
+    for (var k = 0; k < items.length; k++) {
+      items[k].big = wantsBig(items[k].ratio);
     }
+    layout();
+    grid.classList.add('is-js');
+    left = items.length;
+    for (var m = 0; m < items.length; m++) {
+      if (io) io.observe(items[m].el);
+      else items[m].el.classList.add('is-in');
+    }
+    sweep();
+    window.NCJWorks.ready = true;
 
-    finish();
-
-    /* 清单缺失的图：等它下载完，按真实比例重排一次 */
     for (var j = 0; j < items.length; j++) {
       (function (it) {
         if (it.known) return;
@@ -270,63 +266,172 @@
   }
 
   window.NCJWorks = { rebuild: build, layout: layout, ready: false };
-
   build();
 
+  /* 表头洗牌按钮 */
+  var shuffleBtn = document.getElementById('worksShuffle');
+  if (shuffleBtn) {
+    shuffleBtn.addEventListener('click', function () {
+      shuffleBtn.classList.remove('is-spin');
+      void shuffleBtn.offsetWidth;
+      shuffleBtn.classList.add('is-spin');
+      build();
+    });
+  }
+
   /* ============================================================
-     灯箱：点击缩略图 → 显示原图大图；滚轮切换；顶部标题；点空白关闭
+     极简画册灯箱：
+     · 顶部：真实作品标题 + 副标 + 序号计数 + × 关闭
+     · 舞台：缩略图微模糊瞬间占位 → 高清大图解码完成无缝替换 + 左右切图
+     · 交互：键盘 Enter/Space/←/→/Esc、滚轮、移动端左右滑动、关闭还焦
      ============================================================ */
   var lightbox = null;
+  var lbTitleEl = null, lbCounterEl = null, lbPreviewEl = null, lbImgEl = null, lbSpinEl = null, lbCloseBtn = null;
+  var lbIdx = -1;
+  var lbOpen = false;
+  var lbGen = 0;
+  var lastTrigger = null;
 
   function buildLightbox() {
     if (lightbox) return lightbox;
     var lb = document.createElement('div');
     lb.className = 'work-lb';
+    lb.setAttribute('role', 'dialog');
+    lb.setAttribute('aria-modal', 'true');
+    lb.setAttribute('aria-label', '作品大图预览');
     lb.setAttribute('aria-hidden', 'true');
 
     lb.innerHTML =
       '<div class="work-lb-head">' +
-        '<span class="work-lb-title">YUNA ゆうな</span>' +
-        '<span class="work-lb-sub">Excellent illustration</span>' +
+        '<div class="work-lb-meta">' +
+          '<span class="work-lb-title" id="workLbTitle">YUNA ゆうな</span>' +
+          '<span class="work-lb-sub">YUNA ゆうな · ILLUSTRATION</span>' +
+        '</div>' +
+        '<div class="work-lb-actions">' +
+          '<span class="work-lb-counter" id="workLbCounter">01 / 63</span>' +
+          '<button type="button" class="work-lb-close" id="workLbClose" aria-label="关闭预览" title="关闭 (Esc)">×</button>' +
+        '</div>' +
       '</div>' +
       '<div class="work-lb-stage">' +
-        '<img class="work-lb-img" alt="" />' +
+        '<button type="button" class="work-lb-nav work-lb-nav--prev" aria-label="上一张" title="上一张 (←)">‹</button>' +
+        '<div class="work-lb-frame">' +
+          '<img class="work-lb-preview" alt="" aria-hidden="true" />' +
+          '<img class="work-lb-img" alt="" />' +
+          '<span class="work-lb-loading" aria-live="polite">LOADING</span>' +
+        '</div>' +
+        '<button type="button" class="work-lb-nav work-lb-nav--next" aria-label="下一张" title="下一张 (→)">›</button>' +
       '</div>';
 
     document.body.appendChild(lb);
     lightbox = lb;
+    lbTitleEl   = lb.querySelector('#workLbTitle');
+    lbCounterEl = lb.querySelector('#workLbCounter');
+    lbPreviewEl = lb.querySelector('.work-lb-preview');
+    lbImgEl     = lb.querySelector('.work-lb-img');
+    lbSpinEl    = lb.querySelector('.work-lb-loading');
+    lbCloseBtn  = lb.querySelector('#workLbClose');
+
+    lbCloseBtn.addEventListener('click', closeLightbox);
+    lb.querySelector('.work-lb-nav--prev').addEventListener('click', function (e) {
+      e.stopPropagation();
+      lbNext(-1);
+    });
+    lb.querySelector('.work-lb-nav--next').addEventListener('click', function (e) {
+      e.stopPropagation();
+      lbNext(1);
+    });
+    lb.addEventListener('click', function (e) {
+      if (e.target === lb || e.target.classList.contains('work-lb-stage')) {
+        closeLightbox();
+      }
+    });
+
+    /* 移动端左右滑屏切图 */
+    var touchX = 0, touchY = 0;
+    lb.addEventListener('touchstart', function (e) {
+      if (!lbOpen || !e.touches || e.touches.length !== 1) return;
+      touchX = e.touches[0].clientX;
+      touchY = e.touches[0].clientY;
+    }, { passive: true });
+    lb.addEventListener('touchend', function (e) {
+      if (!lbOpen || !e.changedTouches || !e.changedTouches.length) return;
+      var dx = e.changedTouches[0].clientX - touchX;
+      var dy = e.changedTouches[0].clientY - touchY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        lbNext(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
     return lb;
   }
 
-  var lbIdx = -1;       /* 当前灯箱显示的 items 下标 */
-  var lbOpen = false;
-
-  function openLightbox(idx) {
+  function openLightbox(idx, triggerEl) {
     var it = items[idx];
     if (!it || !it.full) return;
     buildLightbox();
+    lastTrigger = triggerEl || document.activeElement;
     lbIdx = idx;
     showLightboxItem();
     lightbox.classList.add('is-open');
     lightbox.setAttribute('aria-hidden', 'false');
     lbOpen = true;
     document.body.classList.add('lb-on');
+    if (lbCloseBtn) lbCloseBtn.focus({ preventScroll: true });
   }
 
   function showLightboxItem() {
     if (!lightbox || lbIdx < 0) return;
     var it = items[lbIdx];
-    var img = lightbox.querySelector('.work-lb-img');
-    img.src = it.full;
-    img.alt = it.title || '作品';
+    var token = ++lbGen;
+
+    lbTitleEl.textContent = it.title || ('作品 ' + it.label);
+    lbCounterEl.textContent = pad(lbIdx + 1) + ' / ' + pad(items.length);
+
+    // 缩略图立即占位，避免切图或外链图床加载时黑屏闪烁
+    lightbox.classList.add('is-loading');
+    lbPreviewEl.src = it.thumb || '';
+    lbImgEl.classList.remove('is-ready');
+    lbImgEl.alt = it.title || ('作品 ' + it.label);
+
+    var loader = new Image();
+    loader.decoding = 'async';
+    loader.onload = function () {
+      if (token !== lbGen) return;
+      lbImgEl.src = it.full;
+      var done = function () {
+        if (token !== lbGen) return;
+        lbImgEl.classList.add('is-ready');
+        lightbox.classList.remove('is-loading');
+      };
+      if (lbImgEl.decode) lbImgEl.decode().then(done, done);
+      else done();
+    };
+    loader.onerror = function () {
+      if (token !== lbGen) return;
+      lbImgEl.src = it.thumb || it.full;
+      lbImgEl.classList.add('is-ready');
+      lightbox.classList.remove('is-loading');
+    };
+    loader.src = it.full;
+
+    // 后台轻预载相邻下一张，翻页更顺滑
+    var nextItem = items[(lbIdx + 1) % items.length];
+    if (nextItem && nextItem.full) {
+      var pre = new Image();
+      pre.src = nextItem.full;
+    }
   }
 
   function closeLightbox() {
     if (!lbOpen) return;
-    lightbox.classList.remove('is-open');
+    lbGen++;
+    lightbox.classList.remove('is-open', 'is-loading');
     lightbox.setAttribute('aria-hidden', 'true');
     lbOpen = false;
     document.body.classList.remove('lb-on');
+    if (lastTrigger && typeof lastTrigger.focus === 'function') {
+      try { lastTrigger.focus({ preventScroll: true }); } catch (e) {}
+    }
   }
 
   function lbNext(delta) {
@@ -336,39 +441,36 @@
     showLightboxItem();
   }
 
-  /* 点击缩略图打开灯箱（事件委托到 grid） */
+  function openFromFig(fig) {
+    if (!fig || !fig.getAttribute('data-full')) return;
+    for (var k = 0; k < items.length; k++) {
+      if (items[k].el === fig) { openLightbox(k, fig); break; }
+    }
+  }
+
   grid.addEventListener('click', function (e) {
     var fig = e.target.closest('.work');
-    if (!fig) return;
-    var full = fig.getAttribute('data-full');
-    if (!full) return;
-    /* 找这个 fig 在 items 里的下标 */
-    for (var k = 0; k < items.length; k++) {
-      if (items[k].el === fig) { openLightbox(k); break; }
-    }
+    if (fig) openFromFig(fig);
   });
 
-  /* 滚轮切换图片（节流：连续滚动只切一次，等滚轮停稳再响应下一次） */
+  grid.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+    var fig = e.target.closest('.work');
+    if (!fig) return;
+    e.preventDefault();
+    openFromFig(fig);
+  });
+
   var lbWheelLock = false;
   window.addEventListener('wheel', function (e) {
     if (!lbOpen) return;
     e.preventDefault();
     if (lbWheelLock) return;
     lbWheelLock = true;
-    var delta = e.deltaY > 0 ? 1 : -1;
-    lbNext(delta);
-    setTimeout(function () { lbWheelLock = false; }, 260);
+    lbNext(e.deltaY > 0 ? 1 : -1);
+    setTimeout(function () { lbWheelLock = false; }, 240);
   }, { passive: false });
 
-  /* 点击空白（灯箱背景/舞台）关闭 */
-  lightbox = buildLightbox();
-  lightbox.addEventListener('click', function (e) {
-    if (e.target === lightbox || e.target.classList.contains('work-lb-stage')) {
-      closeLightbox();
-    }
-  });
-
-  /* ESC 关闭 */
   window.addEventListener('keydown', function (e) {
     if (!lbOpen) return;
     if (e.key === 'Escape') closeLightbox();
@@ -376,7 +478,7 @@
     else if (e.key === 'ArrowLeft') lbNext(-1);
   });
 
-  /* ---------- 视口变化：重新排 ---------- */
+  /* ---------- 视口变化：重排 ---------- */
   var rt = null;
   window.addEventListener('resize', function () {
     clearTimeout(rt);
@@ -386,8 +488,6 @@
     }, 160);
   });
 
-  /* 容器自身宽度变了也要重排（滚动条出现/消失、字体回流、父级 max-width 变化
-     这类情况不一定触发 window.resize，光靠 resize 会留下错位的旧坐标） */
   if ('ResizeObserver' in window) {
     var lastW = 0;
     var ro = new ResizeObserver(function () {

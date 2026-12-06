@@ -8,6 +8,7 @@
   if (!cvs || !cvs.getContext) return;
 
   const ctx = cvs.getContext('2d');
+  const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   let W = 0, H = 0, dpr = 1, dots = [], raf = null;
 
   // —— 可调参数 ——
@@ -65,16 +66,41 @@
     raf = requestAnimationFrame(tick);
   }
 
-  function start() { if (!raf) tick(); }
+  function start() {
+    if (reduce) {
+      // 尊重系统「减弱动效」：仅绘制一帧静态微尘，不跑循环
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#ffffff';
+      for (let i = 0; i < dots.length; i++) {
+        const p = dots[i];
+        ctx.globalAlpha = Math.max(0.03, p.a);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      return;
+    }
+    if (!raf) tick();
+  }
   function stop()  { if (raf) { cancelAnimationFrame(raf); raf = null; } }
 
   resize();
   seed();
   start();
 
-  window.addEventListener('resize', function () { resize(); seed(); });
+  let resizeTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      resize();
+      seed();
+      if (reduce) start();
+    }, 150);
+  });
   // 标签页切到后台时停掉，省电
   document.addEventListener('visibilitychange', function () {
+    if (reduce) return;
     if (document.hidden) stop(); else start();
   });
 })();

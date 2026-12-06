@@ -6,16 +6,19 @@
   /* ============================================================
      ↓↓↓  要改的东西都在这里  ↓↓↓
      ============================================================ */
+  function rootAsset(file) {
+    return window.ncjAsset ? window.ncjAsset('root', file) : ('assets/' + file);
+  }
+
   const PEOPLE = [
     {
       name:  'NanchenJiaJia',
       login: 'yunshangnanchen',
       url:   'https://github.com/yunshangnanchen',
-      // 头像：GitHub 用户名 + .png 就是官方头像；想换本地图片就写 'assets/avatar.jpg'
-      avatar: 'assets/avatar-yunshangnanchen.jpg',
+      avatar: rootAsset('avatar-yunshangnanchen.webp'),
       bio:   '幻想终将实现',
-      total: 428,                       // 贡献表上方显示的年度贡献数
-      seed:  20261030,                  // 本地占位贡献图的随机种子（换人换图案）
+      total: 428,
+      seed:  20261030,
       repos: [
         { name: 'lightpress', desc: '轻压 · 面向网站素材的 Windows 桌面批量图片压缩工具：拖入文件夹即可整批输出 AVIF / WebP，逐张二分搜索最低编码质量。', lang: 'Python', stars: 0 }
       ]
@@ -24,7 +27,7 @@
       name:  'YUNSHANG · FENG',
       login: 'canfengplaeir',
       url:   'https://github.com/canfengplaeir',
-      avatar: 'assets/avatar-canfengplaeir.jpg',
+      avatar: rootAsset('avatar-canfengplaeir.webp'),
       bio:   'LET ME THINK',
       total: 0,
       seed:  20261031,
@@ -37,7 +40,7 @@
       name:  'YUNSHANG · ZEIONL',
       login: 'zeionl84',
       url:   'https://github.com/zeionl84',
-      avatar: 'assets/avatar-zeionl.png',
+      avatar: rootAsset('avatar-zeionl.webp'),
       bio:   "Starting late doesn't mean it's too late.",
       total: 0,
       seed:  20261101,
@@ -82,16 +85,22 @@
   function renderProfile(person) {
     const av = $('ghAvatar');
     if (av) {
-      av.src = person.avatar;
+      // 切人时清理上一位可能残留的破图兜底块，避免重复堆积
+      if (av.parentNode) {
+        av.parentNode.querySelectorAll('.gh-avatar-fallback').forEach(function (el) { el.remove(); });
+      }
       av.style.display = '';
-      // 头像加载失败（比如没联网）时换成首字母占位，避免出现破图
-      av.addEventListener('error', function () {
+      av.alt = person.name + ' 头像';
+      av.onerror = function () {
         av.style.display = 'none';
-        const box = document.createElement('div');
-        box.className = 'gh-avatar gh-avatar-fallback';
-        box.textContent = (person.name || '?').trim().charAt(0).toUpperCase();
-        if (av.parentNode) av.parentNode.insertBefore(box, av);
-      }, { once: true });
+        if (av.parentNode && !av.parentNode.querySelector('.gh-avatar-fallback')) {
+          const box = document.createElement('div');
+          box.className = 'gh-avatar gh-avatar-fallback';
+          box.textContent = (person.name || '?').trim().charAt(0).toUpperCase();
+          av.parentNode.insertBefore(box, av);
+        }
+      };
+      av.src = person.avatar;
     }
     if ($('ghName'))  $('ghName').textContent  = person.name;
     if ($('ghLogin')) $('ghLogin').textContent = '@' + person.login;
@@ -219,9 +228,20 @@
       card.target = '_blank';
       card.rel = 'noopener';
 
+      const head = document.createElement('div');
+      head.className = 'gh-repo-head';
+
       const name = document.createElement('div');
       name.className = 'gh-repo-name';
       name.textContent = r.name;
+
+      const arrow = document.createElement('span');
+      arrow.className = 'gh-repo-arrow';
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = '↗';
+
+      head.appendChild(name);
+      head.appendChild(arrow);
 
       const desc = document.createElement('p');
       desc.className = 'gh-repo-desc';
@@ -244,7 +264,7 @@
         meta.appendChild(st);
       }
 
-      card.appendChild(name);
+      card.appendChild(head);
       card.appendChild(desc);
       card.appendChild(meta);
       host.appendChild(card);
@@ -326,6 +346,7 @@
   let currentIdx = 0;
   let autoAdvance = true;      // 自动轮播开关：用户手动点过切换条后置 false，不再自动切
   let progressTween = null;    // 当前进度条 tween 引用，手动切换时先杀掉
+  let switchGen = 0;           // 切换代际：防止快速连点导致动画回调竞态
 
   const switchEl = $('ghSwitch');
   if (switchEl) {
@@ -336,6 +357,7 @@
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', 'false');
       b.setAttribute('aria-label', '切换至 ' + p.name);
+      b.setAttribute('data-label', p.name);
       // 轨道（灰）+ 进度填充（白），进度由 runProgress 驱动
       const track = document.createElement('span');
       track.className = 'gs-track';
@@ -345,6 +367,17 @@
       b.appendChild(fill);
       b.addEventListener('click', function () { switchTo(i, true); });
       switchEl.appendChild(b);
+    });
+    switchEl.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        switchTo((currentIdx + 1) % PEOPLE.length, true);
+        if (switchEl.children[currentIdx]) switchEl.children[currentIdx].focus();
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        switchTo((currentIdx - 1 + PEOPLE.length) % PEOPLE.length, true);
+        if (switchEl.children[currentIdx]) switchEl.children[currentIdx].focus();
+      }
     });
   }
   function updateSwitch() {
@@ -357,12 +390,10 @@
   }
 
   /* 切换条进度：当前激活条的填充从 0 跑满，跑满自动切下一位 */
-  const WIDE_MQ = window.matchMedia('(min-width: 721px)');
-  // 横屏↔竖屏旋转时重新跑进度条（竖条 scaleY ↔ 横条 scaleX 方向切换）
-  if (WIDE_MQ.addEventListener) {
-    WIDE_MQ.addEventListener('change', function () { runProgress(); });
-  } else if (WIDE_MQ.addListener) {
-    WIDE_MQ.addListener(function () { runProgress(); });
+  if (WIDE.addEventListener) {
+    WIDE.addEventListener('change', function () { runProgress(); });
+  } else if (WIDE.addListener) {
+    WIDE.addListener(function () { runProgress(); });
   }
   function runProgress() {
     if (!switchEl) return;
@@ -374,10 +405,10 @@
     if (progressTween) { progressTween.kill(); progressTween = null; }
 
     // 方向：横屏竖条 scaleY（顶→底），竖屏横条 scaleX（左→右）
-    const vertical = WIDE_MQ.matches;
+    const vertical = WIDE.matches;
     if (window.gsap) {
       gsap.killTweensOf(fill);
-      gsap.set(fill, { transformOrigin: vertical ? 'center top' : 'left center' });
+      gsap.set(fill, { transformOrigin: vertical ? 'center top' : 'left center', scaleX: 1, scaleY: 1 });
       progressTween = gsap.fromTo(fill,
         vertical ? { scaleY: 0 } : { scaleX: 0 },
         {
@@ -386,12 +417,10 @@
           ease: 'none',
           onComplete: function () {
             progressTween = null;
-            // 只有仍处于自动轮播时才切下一位；用户手动切过后就停住
             if (autoAdvance) switchTo((currentIdx + 1) % PEOPLE.length, false);
           }
         });
     } else {
-      // 无 GSAP 兜底：CSS 过渡或直接定时切换
       setTimeout(function () {
         if (autoAdvance) switchTo((currentIdx + 1) % PEOPLE.length, false);
       }, 3500);
@@ -422,8 +451,9 @@
     }
   }
 
-  /* ---------- 切换过渡：旧内容淡出 → 换数据 → 新内容淡入 ---------- */
+  /* ---------- 切换过渡：旧内容淡出 → 换数据 → 新内容淡入（带代际防竞态） ---------- */
   function animateSwitch() {
+    const token = ++switchGen;
     if (!window.gsap || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       renderCurrent();
       return;
@@ -434,22 +464,24 @@
     const wrap   = qs('.gh-graph-wrap');
     const repos  = gsap.utils.toArray('.gh-repo');
 
-    // 旧内容去重（avatar/wrap 各一次，texts 一次，repos 一次）
     const oldEls = [avatar, wrap].concat(texts).concat(repos).filter(function (el, idx, arr) {
       return !!el && arr.indexOf(el) === idx;
     });
 
+    gsap.killTweensOf(oldEls);
     gsap.to(oldEls, {
       y: -12, autoAlpha: 0, duration: 0.2, ease: 'power2.in',
       onComplete: function () {
-        renderCurrent();   // 换掉数据（重建项目卡片 / 贡献图 / 头像）
+        if (token !== switchGen) return;
+        renderCurrent();
 
-        // 新内容淡入
         const nAvatar = qs('.gh-avatar');
         const nTexts  = [qs('.gh-name'), qs('.gh-login'), qs('.gh-bio'), qs('.gh-link')].filter(Boolean);
         const nWrap   = qs('.gh-graph-wrap');
         const nRepos  = gsap.utils.toArray('.gh-repo');
+        const incoming = [nAvatar, nWrap].concat(nTexts).concat(nRepos).filter(Boolean);
 
+        gsap.killTweensOf(incoming);
         gsap.set([nAvatar, nWrap].filter(Boolean), { y: 12, autoAlpha: 0 });
         gsap.set(nTexts, { y: 12, autoAlpha: 0 });
         if (nRepos.length) gsap.set(nRepos, { y: 16, autoAlpha: 0 });

@@ -15,13 +15,19 @@
 
   /* ---------- ⓪ 随机封面：每次加载都重新洗牌 ---------- */
   var COVER_DIR = root.getAttribute('data-covers') || 'assets/covers/';
+  var COVER_EXT = root.getAttribute('data-ext') || 'webp';
   var PER_BAND  = parseInt(root.getAttribute('data-per-band'), 10) || 24;
-  var COVER_MAX = parseInt(root.getAttribute('data-cover-count'), 10) || 48;  // assets/covers/c01.jpg … c48.jpg
+  var COVER_MAX = parseInt(root.getAttribute('data-cover-count'), 10) || 48;  // assets/covers/c01.webp … c48.webp
+
+  function coverUrl(filename) {
+    return window.ncjAsset ? window.ncjAsset('covers', filename) : (COVER_DIR + filename);
+  }
 
   function shuffled() {
     var a = [];
     for (var i = 1; i <= COVER_MAX; i++) {
-      a.push(COVER_DIR + 'c' + (i < 10 ? '0' + i : i) + '.jpg');
+      var name = 'c' + (i < 10 ? '0' + i : i) + '.' + COVER_EXT;
+      a.push(coverUrl(name));
     }
     for (var j = a.length - 1; j > 0; j--) {          // Fisher–Yates
       var k = Math.floor(Math.random() * (j + 1));
@@ -34,7 +40,7 @@
     if (!track || !list.length) return;
     var html = '';
     for (var i = 0; i < list.length; i++) {
-      html += '<img src="' + list[i] + '" alt="" draggable="false" />';
+      html += '<img src="' + list[i] + '" alt="" draggable="false" loading="lazy" decoding="async" />';
     }
     track.innerHTML = html + html;   // 复制一份接在后面，marquee 才能无缝循环
   }
@@ -104,8 +110,16 @@
     b.hovered = false;
   });
 
-  /* ---------- ③ 逐帧推进 ---------- */
+  /* ---------- ③ 逐帧推进（离屏自动暂停省电） ---------- */
+  var isVisible = true;
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      isVisible = !!(entries[0] && entries[0].isIntersecting);
+    }, { rootMargin: '220px 0px' }).observe(root);
+  }
+
   function tick(time, deltaMs) {
+    if (!isVisible || document.hidden) return;
     var dt = Math.min(deltaMs || 16, 64) / 1000;
     var k = 1 - Math.exp(-dt / DAMP);            // 指数阻尼，停/走都不会硬切
 

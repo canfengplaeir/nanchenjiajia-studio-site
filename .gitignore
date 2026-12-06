@@ -24,3 +24,8 @@ desktop.ini
 *.tmp
 *.log
 node_modules/
+
+# ===== 本地媒体优化备份 / 图床待上传包 =====
+media-upload-pack/
+.media-backup/
+.workbuddy/

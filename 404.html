@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — DEVCL</title>
+  <meta name="robots" content="noindex, follow" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
+  <style>
+    @font-face {
+      font-family: "Plus Jakarta Sans";
+      src: url("/assets/fonts/plus-jakarta-sans-300.woff2") format("woff2");
+      font-weight: 300;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Plus Jakarta Sans";
+      src: url("/assets/fonts/plus-jakarta-sans-400.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "IBM Plex Mono";
+      src: url("/assets/fonts/ibm-plex-mono-300.woff2") format("woff2");
+      font-weight: 300;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root {
+      --black: #000000;
+      --white: #ffffff;
+      --white-dim: #9a9a9a;
+      --line: rgba(255, 255, 255, 0.16);
+      --font-display: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+      --font-mono: "IBM Plex Mono", "SF Mono", "Menlo", "Consolas", monospace;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; background: var(--black); color: var(--white); }
+    body {
+      font-family: var(--font-display);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    #dust {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+    header {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 15px 28px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      justify-self: start;
+      color: var(--white);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 4px;
+      transition: opacity 0.25s ease;
+    }
+    .brand:hover { opacity: 0.72; }
+    .logo {
+      justify-self: center;
+      display: block;
+      line-height: 0;
+      transition: transform 0.35s ease, opacity 0.25s ease;
+    }
+    .logo:hover { transform: translateY(-2px) scale(1.08); }
+    .logo img { height: 15px; width: auto; display: block; }
+    .nav {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      letter-spacing: 1.5px;
+    }
+    .nav a {
+      color: var(--white-dim);
+      text-decoration: none;
+      transition: color 0.25s ease;
+    }
+    .nav a:hover { color: var(--white); }
+    main {
+      position: relative;
+      z-index: 3;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px 64px;
+      text-align: center;
+    }
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 300;
+      letter-spacing: 0.28em;
+      color: rgba(255, 255, 255, 0.45);
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .code {
+      font-family: var(--font-display);
+      font-size: clamp(84px, 18vw, 188px);
+      font-weight: 300;
+      line-height: 0.92;
+      letter-spacing: 0.08em;
+      color: var(--white);
+      margin-bottom: 24px;
+      user-select: none;
+    }
+    .quote {
+      font-size: clamp(13px, 1.4vw, 15px);
+      font-weight: 300;
+      letter-spacing: 0.34em;
+      color: rgba(255, 255, 255, 0.76);
+      margin-bottom: 14px;
+    }
+    .path {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 300;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.36);
+      max-width: min(520px, 90vw);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-bottom: 42px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 22px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: var(--white);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease, transform 0.28s ease;
+    }
+    .btn:hover, .btn:focus-visible {
+      background: var(--white);
+      color: var(--black);
+      border-color: var(--white);
+      transform: translateY(-2px);
+      outline: none;
+    }
+    .btn--ghost {
+      border-color: var(--line);
+      color: var(--white-dim);
+    }
+    footer {
+      position: relative;
+      z-index: 3;
+      padding: 20px 24px;
+      border-top: 1px solid var(--line);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: rgba(255, 255, 255, 0.36);
+    }
+    @media (max-width: 640px) {
+      header { padding: 14px 18px; }
+      .nav { display: none; }
+      .quote { letter-spacing: 0.18em; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <canvas id="dust" aria-hidden="true"></canvas>
+
+  <header>
+    <a class="brand" href="/index.html">DEVCL</a>
+    <a class="logo" href="/index.html" aria-label="返回 DEVCL 首页">
+      <img src="/assets/logo.svg" alt="DEVCL Logo" />
+    </a>
+    <nav class="nav" aria-label="站内导航">
+      <a href="/index.html">HOME</a>
+      <a href="/studio.html">STUDIO</a>
+      <a href="/github.html">GITHUB</a>
+      <a href="/archive.html">ARCHIVE</a>
+    </nav>
+  </header>
+
+  <main>
+    <p class="kicker">ERROR 404 &nbsp;/&nbsp; PAGE NOT FOUND</p>
+    <h1 class="code">404</h1>
+    <p class="quote">此页已隐入留白，记忆仍在原地等候</p>
+    <p class="path" id="missingPath"></p>
+    <div class="actions">
+      <a class="btn" href="/index.html">← RETURN HOME</a>
+      <a class="btn btn--ghost" href="/studio.html">STUDIO</a>
+      <a class="btn btn--ghost" href="/github.html">GITHUB</a>
+      <a class="btn btn--ghost" href="/archive.html">ARCHIVE</a>
+    </div>
+  </main>
+
+  <footer>© 2026 DEVCL · WWW.DEVCL.TOP</footer>
+
+  <script>
+    (function () {
+      var el = document.getElementById('missingPath');
+      if (el) el.textContent = location.pathname + location.search;
+
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var cvs = document.getElementById('dust');
+      if (reduce || !cvs || !cvs.getContext) return;
+      var ctx = cvs.getContext('2d');
+      var W = 0, H = 0, dpr = 1, dots = [], raf = 0;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = cvs.width = Math.floor(window.innerWidth * dpr);
+        H = cvs.height = Math.floor(window.innerHeight * dpr);
+      }
+      function seed() {
+        var n = Math.max(28, Math.min(72, Math.round(W * H / (36000 * dpr))));
+        dots = [];
+        for (var i = 0; i < n; i++) {
+          dots.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: (Math.random() * 1.4 + 0.35) * dpr,
+            vx: (Math.random() - 0.5) * 0.14 * dpr,
+            vy: -(Math.random() * 0.24 + 0.05) * dpr,
+            a: Math.random() * 0.38 + 0.08,
+            p: Math.random() * Math.PI * 2,
+            s: Math.random() * 0.01 + 0.004
+          });
+        }
+      }
+      function tick() {
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#ffffff';
+        for (var i = 0; i < dots.length; i++) {
+          var d = dots[i];
+          d.x += d.vx; d.y += d.vy; d.p += d.s;
+          if (d.y < -10 * dpr) { d.y = H + 10 * dpr; d.x = Math.random() * W; }
+          if (d.x < -10 * dpr) d.x = W + 10 * dpr;
+          if (d.x > W + 10 * dpr) d.x = -10 * dpr;
+          ctx.globalAlpha = Math.max(0.04, d.a + Math.sin(d.p) * 0.14);
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        raf = requestAnimationFrame(tick);
+      }
+      resize(); seed(); tick();
+      window.addEventListener('resize', function () { resize(); seed(); }, { passive: true });
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+        else if (!raf) tick();
+      });
+    })();
+  </script>
+</body>
+</html>

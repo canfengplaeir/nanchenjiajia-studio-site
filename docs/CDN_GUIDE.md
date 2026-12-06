@@ -25,8 +25,8 @@ media-upload-pack/
     ├── gallery-thumb/  # 98 张 440px WebP（滚动条缩略图）
     ├── works/          # 63 张 ≤2048px WebP（作品灯箱高清图）
     ├── works-thumb/    # 63 张 480px WebP（瀑布流缩略图）
-    ├── hero.webp
-    ├── hero-mobile.webp
+    ├── hero.jpeg       # 首页开屏原图（保留未压缩版本）
+    ├── og-card.jpg     # 社交分享卡片（1200×630）
     └── ...
 ```
 

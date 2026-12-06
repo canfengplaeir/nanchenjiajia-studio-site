@@ -146,26 +146,10 @@ function workTitleOf(filename, titleMap) {
 }
 
 async function optimizeRootImages() {
-  console.log('\n[1/6] Optimizing root images (hero, avatars, album cover)...');
-  const heroSrc = fs.existsSync(path.join(ASSETS, 'hero.jpeg'))
-    ? path.join(ASSETS, 'hero.jpeg')
-    : path.join(ASSETS, 'hero.webp');
+  console.log('\n[1/6] Optimizing root images (avatars, album cover; keeping original hero.jpeg)...');
+  const heroSrc = path.join(ASSETS, 'hero.jpeg');
   if (fs.existsSync(heroSrc)) {
-    const before = fileSize(heroSrc);
-    const desktopOut = path.join(ASSETS, 'hero.webp');
-    const mobileOut = path.join(ASSETS, 'hero-mobile.webp');
-    const dSize = await toWebP(heroSrc, desktopOut, {
-      vf: "scale='min(1920,iw)':'min(1920,ih)':force_original_aspect_ratio=decrease",
-      quality: 82,
-    });
-    const mSize = await toWebP(heroSrc, mobileOut, {
-      vf: "scale='min(960,iw)':'min(960,ih)':force_original_aspect_ratio=decrease",
-      quality: 80,
-    });
-    if (heroSrc.endsWith('.jpeg') && dSize > 0 && mSize > 0) {
-      fs.unlinkSync(heroSrc);
-    }
-    console.log(`  hero: ${fmtKB(before)} -> desktop ${fmtKB(dSize)} + mobile ${fmtKB(mSize)}`);
+    console.log(`  hero.jpeg: kept original uncompressed (${fmtKB(fileSize(heroSrc))})`);
   }
 
   const singleTargets = [

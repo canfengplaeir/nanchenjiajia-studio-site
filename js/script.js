@@ -434,97 +434,22 @@ if (HAS_GSAP && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
     return s;
   }
 
-  /* ---------- 打字音：与 ARCHIVE 同款「老式打字机」合成（无需音频文件） ----------
-     · 铅字击打：一段带通白噪 + 高频高通，几毫秒内衰减 → 「嗒」
-     · 字杆回弹：一段下滑的三角波 → 闷闷的「笃」
-     · 回车铃：两个正弦音，长衰减（打完最后一行时响一次）
-     浏览器不允许无手势出声：打字开始先尝试 resume，不行就等用户第一次点/按键唤醒，
-     没唤醒就安静跳过 —— 不报错、不打扰。 */
-  let _ac = null, _master = null, _noiseBuf = null;
-  function ensureAudio() {
-    try {
-      if (!_ac) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        _ac = new AC();
-        const g = _ac.createGain();
-        g.gain.value = 0.15;                   /* 整体很轻，只是「背景里有台打字机」 */
-        g.connect(_ac.destination);
-        _master = g;
-        const len = Math.floor(_ac.sampleRate * 0.2);
-        _noiseBuf = _ac.createBuffer(1, len, _ac.sampleRate);
-        const d = _noiseBuf.getChannelData(0);
-        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-      }
-      if (_ac.state === 'suspended') _ac.resume();
-    } catch (e) {}
-  }
-  function playTick(level) {
-    if (!_ac || _ac.state !== 'running') return;
-    try {
-      level = level || 1;
-      const t = _ac.currentTime + 0.001 + Math.random() * 0.005;
-
-      /* 1) 铅字击打 */
-      const src = _ac.createBufferSource();
-      src.buffer = _noiseBuf;
-      src.playbackRate.value = 0.85 + Math.random() * 0.4;
-      const bp = _ac.createBiquadFilter();
-      bp.type = 'bandpass';
-      bp.frequency.value = 2000 + Math.random() * 1600;
-      bp.Q.value = 1.3;
-      const hp = _ac.createBiquadFilter();
-      hp.type = 'highpass';
-      hp.frequency.value = 800;
-      const g = _ac.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime((0.42 + Math.random() * 0.3) * level, t + 0.003);
-      g.gain.exponentialRampToValueAtTime(0.0005, t + 0.05);
-      src.connect(bp); bp.connect(hp); hp.connect(g); g.connect(_master);
-      src.start(t); src.stop(t + 0.09);
-
-      /* 2) 字杆落下的闷响 */
-      const o = _ac.createOscillator();
-      o.type = 'triangle';
-      o.frequency.setValueAtTime(210 + Math.random() * 50, t);
-      o.frequency.exponentialRampToValueAtTime(92, t + 0.05);
-      const g2 = _ac.createGain();
-      g2.gain.setValueAtTime(0.0001, t);
-      g2.gain.linearRampToValueAtTime(0.11 * level, t + 0.004);
-      g2.gain.exponentialRampToValueAtTime(0.0004, t + 0.06);
-      o.connect(g2); g2.connect(_master);
-      o.start(t); o.stop(t + 0.08);
-    } catch (e) {}
-  }
-  function playBell() {
-    if (!_ac || _ac.state !== 'running') return;
-    try {
-      const t = _ac.currentTime + 0.005;
-      [1318.5, 1975.5].forEach(function (f, i) {
-        const o = _ac.createOscillator();
-        o.type = 'sine';
-        o.frequency.value = f;
-        const g = _ac.createGain();
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.linearRampToValueAtTime(0.07 / (i + 1), t + 0.006);
-        g.gain.exponentialRampToValueAtTime(0.0003, t + 0.9);
-        o.connect(g); g.connect(_master);
-        o.start(t); o.stop(t + 0.95);
-      });
-    } catch (e) {}
-  }
-  // 浏览器自动播放策略：必须在用户手势后才能出声，提前挂一次性监听
-  ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) {
-    window.addEventListener(ev, ensureAudio, { passive: true, once: true });
-  });
+  /* ---------- 打字音：复用公共模块 js/typewriter-sfx.js ---------- */
+  const sfx = window.NCJTypeSFX || { clack: function () {}, bell: function () {}, unlock: function () {} };
+  function ensureAudio() { sfx.unlock(); }
+  function playTick(level) { sfx.clack(level); }
+  function playBell() { sfx.bell(); }
 
   /* ---------- 三位成员：头像 + 代码介绍，轮流展示 ----------
      用斜杠 // 区分成员；每位打完停留 1.5 秒，再自动切到下一位重新打印。
      代码行用 \t 表示缩进（渲染成 4 个空格），保证缩进对齐。 */
+  function rootAsset(file) {
+    return window.ncjAsset ? window.ncjAsset('root', file) : ('assets/' + file);
+  }
   const PEOPLE = [
     {
       name: 'YUNSHANGNANCHEN',
-      avatar: 'assets/avatar-yunshangnanchen.jpg',
+      avatar: rootAsset('avatar-yunshangnanchen.webp'),
       url: 'https://github.com/yunshangnanchen',
       lang: 'c',
       lines: [
@@ -540,7 +465,7 @@ if (HAS_GSAP && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
     },
     {
       name: 'YUNSHANG · FENG',
-      avatar: 'assets/avatar-canfengplaeir.jpg',
+      avatar: rootAsset('avatar-canfengplaeir.webp'),
       url: 'https://github.com/canfengplaeir',
       lang: 'py',
       lines: [
@@ -556,7 +481,7 @@ if (HAS_GSAP && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
     },
     {
       name: 'YUNSHANG · ZEIONL',
-      avatar: 'assets/avatar-zeionl.png',
+      avatar: rootAsset('avatar-zeionl.webp'),
       url: 'https://github.com/zeionl84',
       lang: 'kt',
       lines: [
@@ -647,6 +572,8 @@ if (HAS_GSAP && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
           if (avatarToken !== avatarGen) return;
           gsap.set(avBox, { autoAlpha: 1, scale: 1, y: 0 });    // 加载失败也复位，交给 is-fallback 兜底
         };
+        if (window.ncjIsRemoteUrl && window.ncjIsRemoteUrl(src)) avImg.crossOrigin = 'anonymous';
+        else avImg.removeAttribute('crossorigin');
         avImg.src = src;
       }
     });
@@ -802,8 +729,20 @@ if (HAS_GSAP && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', 'false');
       b.setAttribute('aria-label', '切换至 ' + p.name);
+      b.setAttribute('data-label', p.name);
       b.addEventListener('click', function () { switchTo(i); });
       switchEl.appendChild(b);
+    });
+    switchEl.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        switchTo((personIdx + 1) % PEOPLE.length);
+        if (switchEl.children[personIdx]) switchEl.children[personIdx].focus();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        switchTo((personIdx - 1 + PEOPLE.length) % PEOPLE.length);
+        if (switchEl.children[personIdx]) switchEl.children[personIdx].focus();
+      }
     });
   }
   function updateSwitch() {
@@ -836,7 +775,7 @@ if (HAS_GSAP && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
 
   /* ---------- 初始头像：HTML 里已写好第一位的 src，这里补一次像素绘制 ---------- */
   if (avImg) {
-    currentAvatar = avImg.src;
+    currentAvatar = avImg.getAttribute('src') || avImg.src;
     if (avImg.complete && avImg.naturalWidth) drawPixels();
     else avImg.addEventListener('load', drawPixels, { once: true });
   }

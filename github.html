@@ -1,12 +1,16 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-page-node-id="ghRoot">
-<head data-page-node-id="ghHead">
-  <meta charset="UTF-8" data-page-node-id="ghMeta" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="ghVp" />
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GitHub — 南辰佳佳</title>
+  <meta name="description" content="NANCHEN JIAJIA STUDIO 成员开源项目与 GitHub 年度贡献展示。" />
+  <meta property="og:title" content="GitHub — 南辰佳佳" />
+  <meta property="og:description" content="工作室成员开源仓库、技术栈与贡献记录。" />
+  <meta property="og:type" content="website" />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
-  <link rel="stylesheet" href="css/style.css?v=117" data-page-node-id="ghCss" />
+  <link rel="stylesheet" href="css/style.css?v=120" />
   <script>
     /* 同步执行：上一页点了站内链接时，新页面第一帧就用黑幕盖住，避免闪白 */
     try {
@@ -16,73 +20,74 @@
     } catch (e) {}
   </script>
 </head>
-<body data-page-node-id="ghBody">
+<body>
 
   <!-- 页面转场黑幕（默认透明，由 transition.js 控制） -->
   <div class="page-veil" id="pageVeil" aria-hidden="true"></div>
 
   <!-- 顶部菜单栏（与主页一致，GITHUB 为当前页） -->
-  <header class="navbar" id="navbar" data-page-node-id="ghNavbar">
-    <a class="brand" href="github.html" aria-label="前往 GITHUB" data-page-node-id="ghBrand">NANCHEN JIAJIA</a>
-    <a class="logo" href="archive.html" aria-label="ARCHIVE" data-page-node-id="ghLogo">
-      <img src="assets/logo.svg" alt="NanchenJiaJia Logo" data-page-node-id="ghLogoImg" />
+  <header class="navbar" id="navbar">
+    <a class="brand" href="github.html" aria-label="前往 GITHUB">NANCHEN JIAJIA</a>
+    <a class="logo" href="archive.html" aria-label="ARCHIVE">
+      <img src="assets/logo.svg" alt="NanchenJiaJia Logo" />
     </a>
-    <nav class="menu" id="siteMenu" data-page-node-id="ghMenu">
-      <a href="index.html" data-page-node-id="ghHome"><span>HOME</span></a>
-      <a href="studio.html" data-page-node-id="ghMusic"><span>STUDIO</span></a>
-      <a href="github.html" class="active" data-page-node-id="ghGithub"><span>GITHUB</span></a>
-      <a href="archive.html" data-page-node-id="ghArchive"><span>ARCHIVE</span></a>
+    <nav class="menu" id="siteMenu">
+      <a href="index.html"><span>HOME</span></a>
+      <a href="studio.html"><span>STUDIO</span></a>
+      <a href="github.html" class="active"><span>GITHUB</span></a>
+      <a href="archive.html"><span>ARCHIVE</span></a>
     </nav>
     <button class="menu-toggle" id="menuToggle" type="button"
             aria-label="打开菜单" aria-controls="siteMenu" aria-expanded="false">
       <span class="bar"></span><span class="bar"></span><span class="bar"></span>
     </button>
   </header>
-  <main class="gh-page" data-page-node-id="ghMain">
+
+  <main class="gh-page">
 
     <!-- 上排：左边竖条切换器 / 名字头像 / 右边贡献表 -->
-    <section class="gh-top" data-page-node-id="ghTop">
+    <section class="gh-top">
 
-      <!-- 左侧竖形切换器：多个竖条，点击切换成员 -->
+      <!-- 左侧竖形切换器：多个竖条，点击或方向键切换成员 -->
       <div class="gh-switch" id="ghSwitch" role="tablist" aria-label="切换成员"></div>
 
-      <div class="gh-profile" data-page-node-id="ghProfile">
-        <img class="gh-avatar" id="ghAvatar" src="assets/avatar-yunshangnanchen.jpg"
-             alt="头像" data-page-node-id="ghAvatarEl" />
-        <h1 class="gh-name" id="ghName" data-page-node-id="ghNameEl">NanchenJiaJia</h1>
-        <p class="gh-login" id="ghLogin" data-page-node-id="ghLoginEl">@yunshangnanchen</p>
-        <p class="gh-bio" id="ghBio" data-page-node-id="ghBioEl">这里是一句个人简介占位文字，可以写上职业、方向或一句座右铭。</p>
+      <div class="gh-profile">
+        <img class="gh-avatar" id="ghAvatar" src="assets/avatar-yunshangnanchen.webp"
+             data-ncj-asset="root:avatar-yunshangnanchen.webp" alt="NanchenJiaJia 头像" decoding="async" />
+        <h1 class="gh-name" id="ghName">NanchenJiaJia</h1>
+        <p class="gh-login" id="ghLogin">@yunshangnanchen</p>
+        <p class="gh-bio" id="ghBio">幻想终将实现</p>
         <a class="gh-link" id="ghLink" href="https://github.com/yunshangnanchen"
-           target="_blank" rel="noopener" data-page-node-id="ghLinkEl">在 GitHub 上查看 →</a>
+           target="_blank" rel="noopener noreferrer">在 GitHub 上查看 →</a>
       </div>
 
-      <div class="gh-graph-wrap" data-page-node-id="ghGraphWrap">
-        <div class="gh-graph-head" data-page-node-id="ghGraphHead">
-          <strong id="ghTotal" data-page-node-id="ghTotalEl">—</strong> contributions in the last year
+      <div class="gh-graph-wrap">
+        <div class="gh-graph-head">
+          <strong id="ghTotal">—</strong> contributions in the last year
         </div>
-        <div class="gh-graph-scroll" data-page-node-id="ghScroll">
+        <div class="gh-graph-scroll">
           <!-- 远程真实贡献图（ghchart.rshah.org）；加载失败时回退到下面的本地图 -->
-          <img class="gh-chart" id="ghChartImg" alt="GitHub 贡献图" data-page-node-id="ghChartImgEl" />
-          <div class="gh-graph" id="ghGraph" data-page-node-id="ghGraphEl"></div>
+          <img class="gh-chart" id="ghChartImg" alt="GitHub 贡献图" />
+          <div class="gh-graph" id="ghGraph"></div>
         </div>
-        <div class="gh-legend" data-page-node-id="ghLegend">
-          <span data-page-node-id="ghLegendL">少</span>
+        <div class="gh-legend">
+          <span>少</span>
           <i class="lv0"></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i>
-          <span data-page-node-id="ghLegendR">多</span>
+          <span>多</span>
         </div>
       </div>
 
     </section>
 
     <!-- 下排：主页项目 -->
-    <section class="gh-repos-sec" data-page-node-id="ghReposSec">
-      <h2 class="gh-sec-title" data-page-node-id="ghSecTitle">· MY PROJECT ·</h2>
-      <div class="gh-repos" id="ghRepos" data-page-node-id="ghReposEl"></div>
+    <section class="gh-repos-sec">
+      <h2 class="gh-sec-title">· MY PROJECT ·</h2>
+      <div class="gh-repos" id="ghRepos"></div>
     </section>
 
   </main>
 
-  <footer class="footer--links" data-page-node-id="ghFooter">
+  <footer class="footer--links">
     <div class="fl-band">
       <div class="fl-head">
         <span class="fl-title">友情链接</span>
@@ -126,15 +131,16 @@
   </footer>
 
   <!-- 等高线背景：固定铺满视口，位于内容之下，缓慢流动 -->
-  <canvas class="bg-contours" id="bgContours" aria-hidden="true" data-page-node-id="ghCanvas"></canvas>
+  <canvas class="bg-contours" id="bgContours" aria-hidden="true"></canvas>
 
   <script src="vendor/gsap.min.js"></script>
   <script src="vendor/ScrollTrigger.min.js"></script>
-  <script src="js/contours.js?v=1" data-page-node-id="ghContoursJs"></script>
-  <script src="js/github.js?v=13" data-page-node-id="ghGithubJs"></script>
+  <script src="js/media-config.js?v=1"></script>
+  <script src="js/contours.js?v=1"></script>
+  <script src="js/github.js?v=14"></script>
   <script src="js/github-anim.js?v=2"></script>
   <script src="js/transition.js?v=2"></script>
-  <script src="js/nav.js?v=1"></script>
-  <script src="js/bgm.js?v=10"></script>
+  <script src="js/nav.js?v=2"></script>
+  <script src="js/bgm.js?v=11"></script>
 </body>
 </html>

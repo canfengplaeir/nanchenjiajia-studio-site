@@ -1,0 +1,48 @@
+{
+  "updatedAt": "2026-12-06T12:52:31.851Z",
+  "members": {
+    "yunshangnanchen": {
+      "repos": {
+        "lightpress": {
+          "stars": 0,
+          "lang": "Python"
+        }
+      },
+      "total": 94
+    },
+    "canfengplaeir": {
+      "repos": {
+        "astrbot_plugin_humanlike": {
+          "stars": 3,
+          "lang": "Python"
+        },
+        "netmux": {
+          "stars": 0,
+          "lang": "Rust"
+        }
+      },
+      "total": 56
+    },
+    "zeionl84": {
+      "repos": {
+        "astro-pure-studio": {
+          "stars": 0,
+          "lang": "Vue"
+        },
+        "wcl": {
+          "stars": 0,
+          "lang": "JavaScript"
+        },
+        "Aether-Minecraft-Launcher": {
+          "stars": 0,
+          "lang": "Rust"
+        },
+        "KazeNest": {
+          "stars": 0,
+          "lang": "Vue"
+        }
+      },
+      "total": 42
+    }
+  }
+}

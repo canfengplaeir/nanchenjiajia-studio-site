@@ -132,10 +132,112 @@
 
   function emit(eventName) {
     var snap = getSnapshot();
+    if (eventName === 'state' || eventName === 'init') syncMediaSessionState(snap);
+    else if (eventName === 'time') syncMediaSessionPosition(snap);
     for (var i = 0; i < listeners.length; i++) {
       try { listeners[i](snap, eventName); } catch (e) {}
     }
   }
+
+  /* ---------- 系统级媒体控制（Media Session API：锁屏 / 音量浮层 / 耳机线控） ---------- */
+  var msAvailable = typeof navigator !== 'undefined' && 'mediaSession' in navigator;
+  var msLastKey = '';
+  var msLastPosSync = 0;
+
+  function resolveAbsUrl(rel) {
+    try { return new URL(rel, window.location.href).href; }
+    catch (e) { return rel; }
+  }
+
+  function parseTrackMeta(tr) {
+    var raw = (tr && tr.title) ? tr.title : 'DEVCL Soundtrack';
+    var parts = raw.split(' — ');
+    return {
+      title: (parts[0] || raw).trim(),
+      artist: (parts[1] || 'DEVCL Studio').trim()
+    };
+  }
+
+  function syncMediaSessionState(snap) {
+    if (!msAvailable) return;
+    try {
+      if (snap.key !== msLastKey && typeof window.MediaMetadata === 'function') {
+        msLastKey = snap.key;
+        var meta = parseTrackMeta(snap.track);
+        var coverUrl = window.ncjAsset ? window.ncjAsset('root', 'j_m_DVSP-0160.webp') : 'assets/j_m_DVSP-0160.webp';
+        navigator.mediaSession.metadata = new window.MediaMetadata({
+          title: meta.title,
+          artist: meta.artist,
+          album: 'DEVCL Studio',
+          artwork: [
+            { src: resolveAbsUrl('assets/icon-512.png'), sizes: '512x512', type: 'image/png' },
+            { src: resolveAbsUrl(coverUrl), sizes: '512x512', type: 'image/webp' }
+          ]
+        });
+      }
+      navigator.mediaSession.playbackState = snap.playing ? 'playing' : (snap.state === 'paused' ? 'paused' : 'none');
+    } catch (e) {}
+  }
+
+  function syncMediaSessionPosition(snap) {
+    if (!msAvailable || typeof navigator.mediaSession.setPositionState !== 'function') return;
+    var now = Date.now();
+    if (now - msLastPosSync < 900) return;
+    msLastPosSync = now;
+    if (!(snap.duration > 0) || !isFinite(snap.duration)) return;
+    try {
+      navigator.mediaSession.setPositionState({
+        duration: snap.duration,
+        playbackRate: audio.playbackRate || 1,
+        position: Math.min(snap.duration, Math.max(0, snap.currentTime || 0))
+      });
+    } catch (e) {}
+  }
+
+  if (msAvailable) {
+    var msHandlers = [
+      ['play', function () { play(currentKey); }],
+      ['pause', function () { pause(); }],
+      ['previoustrack', function () { step(-1); }],
+      ['nexttrack', function () { step(1); }],
+      ['seekbackward', function (d) {
+        var offset = (d && d.seekOffset) || 10;
+        try { audio.currentTime = Math.max(0, (audio.currentTime || 0) - offset); } catch (e) {}
+        emit('time');
+      }],
+      ['seekforward', function (d) {
+        var offset = (d && d.seekOffset) || 10;
+        var dur = isFinite(audio.duration) ? audio.duration : 0;
+        try { audio.currentTime = dur > 0 ? Math.min(dur, (audio.currentTime || 0) + offset) : ((audio.currentTime || 0) + offset); } catch (e) {}
+        emit('time');
+      }],
+      ['seekto', function (d) {
+        if (!d || typeof d.seekTime !== 'number') return;
+        try { audio.currentTime = Math.max(0, d.seekTime); } catch (e) {}
+        emit('time');
+      }]
+    ];
+    for (var hi = 0; hi < msHandlers.length; hi++) {
+      try { navigator.mediaSession.setActionHandler(msHandlers[hi][0], msHandlers[hi][1]); } catch (e) {}
+    }
+  }
+
+  /* ---------- 极简全局音频快捷键（M 静音、[ / ] 上下一曲；输入态/灯箱/开场中静默跳过） ---------- */
+  document.addEventListener('keydown', function (e) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (document.documentElement.classList.contains('is-intro')) return;
+    if (document.body && document.body.classList.contains('lb-on')) return;
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+
+    if (e.key === 'm' || e.key === 'M') {
+      toggleMute();
+    } else if (e.key === '[') {
+      step(-1);
+    } else if (e.key === ']') {
+      step(1);
+    }
+  });
 
   function setState(next, customNote) {
     state = next;

@@ -3,6 +3,17 @@
    —— 三位成员，左侧竖条切换；所有内容集中在 PEOPLE 里改数字文字即可
    ============================================================ */
 (function () {
+  let cachedStatsPromise = null;
+  function loadLiveStats() {
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return Promise.resolve(null);
+    if (!cachedStatsPromise) {
+      cachedStatsPromise = fetch('data/github-stats.json', { credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    }
+    return cachedStatsPromise;
+  }
+
   function initGithub(pageCtx) {
   if (!document.querySelector('.gh-page')) return null;
   const signal = pageCtx && pageCtx.signal;
@@ -20,7 +31,7 @@
       url:   'https://github.com/yunshangnanchen',
       avatar: rootAsset('avatar-yunshangnanchen.webp'),
       bio:   '幻想终将实现',
-      total: 428,
+      total: 94,
       seed:  20261030,
       repos: [
         { name: 'lightpress', desc: '轻压 · 面向网站素材的 Windows 桌面批量图片压缩工具：拖入文件夹即可整批输出 AVIF / WebP，逐张二分搜索最低编码质量。', lang: 'Python', stars: 0 }
@@ -32,7 +43,7 @@
       url:   'https://github.com/canfengplaeir',
       avatar: rootAsset('avatar-canfengplaeir.webp'),
       bio:   'LET ME THINK',
-      total: 0,
+      total: 56,
       seed:  20261031,
       repos: [
         { name: 'astrbot_plugin_humanlike', desc: '一个 AstrBot 插件：让机器人在群聊中按心流和 AI 判断决定是否发言，而不是每条消息都回复。', lang: 'Python', stars: 3 },
@@ -45,7 +56,7 @@
       url:   'https://github.com/zeionl84',
       avatar: rootAsset('avatar-zeionl.webp'),
       bio:   "Starting late doesn't mean it's too late.",
-      total: 0,
+      total: 42,
       seed:  20261101,
       repos: [
         { name: 'astro-pure-studio', desc: '面向 Astro Pure 博客的本地桌面工作室：本地可视化编辑与管理 Astro 内容。', lang: 'Vue', stars: 0 },
@@ -546,7 +557,43 @@
   renderCurrent();
   runProgress();   // 初始就启动第一个人的进度条，跑满自动切下一位
 
+  // 静默融合每日同步的 GitHub 实时统计（贡献总数与仓库 Star / 主语言）
+  let alive = true;
+  loadLiveStats().then(function (stats) {
+    if (!alive || !stats || !stats.members) return;
+    let activeChanged = false;
+    PEOPLE.forEach(function (p, idx) {
+      const m = stats.members[p.login];
+      if (!m) return;
+      if (typeof m.total === 'number' && m.total >= 0 && m.total !== p.total) {
+        p.total = m.total;
+        if (idx === currentIdx) activeChanged = true;
+      }
+      if (m.repos) {
+        p.repos.forEach(function (r) {
+          const liveRepo = m.repos[r.name];
+          if (!liveRepo) return;
+          if (typeof liveRepo.stars === 'number' && liveRepo.stars !== r.stars) {
+            r.stars = liveRepo.stars;
+            if (idx === currentIdx) activeChanged = true;
+          }
+          if (liveRepo.lang && liveRepo.lang !== r.lang) {
+            r.lang = liveRepo.lang;
+            if (idx === currentIdx) activeChanged = true;
+          }
+        });
+      }
+    });
+    if (activeChanged) {
+      const cur = PEOPLE[currentIdx];
+      const totalEl = $('ghTotal');
+      if (totalEl) totalEl.textContent = String(Number(cur.total) || 0);
+      renderRepos(cur);
+    }
+  });
+
   return function cleanup() {
+    alive = false;
     switchGen++;
     if (progressTween) { progressTween.kill(); progressTween = null; }
     clearTimeout(alignTimer);

@@ -102,7 +102,7 @@
       modules: ['particles', 'ribbon', 'works', 'studio']
     },
     github: {
-      scripts: ['js/contours.js?v=2', 'js/github.js?v=17', 'js/github-anim.js?v=3'],
+      scripts: ['js/contours.js?v=2', 'js/github.js?v=18', 'js/github-anim.js?v=3'],
       modules: ['contours', 'github', 'githubAnim']
     },
     archive: {
@@ -173,6 +173,8 @@
   var FADE_MS = 220;
   var navGen = 0;
   var pageCache = {};
+  var pendingFetches = {};
+  var preloadedScripts = {};
 
   function sameSite(href) {
     var a = document.createElement('a');
@@ -196,13 +198,70 @@
   function fetchHtml(url) {
     var cleanUrl = url.split('#')[0];
     if (pageCache[cleanUrl]) return Promise.resolve(pageCache[cleanUrl]);
-    return fetch(cleanUrl, { credentials: 'same-origin' }).then(function (res) {
+    if (pendingFetches[cleanUrl]) return pendingFetches[cleanUrl];
+    var req = fetch(cleanUrl, { credentials: 'same-origin' }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.text();
     }).then(function (text) {
       pageCache[cleanUrl] = text;
+      delete pendingFetches[cleanUrl];
       return text;
+    }, function (err) {
+      delete pendingFetches[cleanUrl];
+      throw err;
     });
+    pendingFetches[cleanUrl] = req;
+    return req;
+  }
+
+  function inferPageKeyFromPath(pathname) {
+    var p = String(pathname || '').toLowerCase();
+    if (p.indexOf('studio') >= 0) return 'studio';
+    if (p.indexOf('github') >= 0) return 'github';
+    if (p.indexOf('archive') >= 0) return 'archive';
+    return 'home';
+  }
+
+  function canPrefetch() {
+    if (!CAN_PJAX) return false;
+    var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (conn) {
+      if (conn.saveData) return false;
+      if (conn.effectiveType && /2g/.test(conn.effectiveType)) return false;
+    }
+    return true;
+  }
+
+  function preloadScriptHint(srcWithQuery) {
+    var clean = srcWithQuery.split('?')[0];
+    if (loadedScripts[clean] || preloadedScripts[clean]) return;
+    preloadedScripts[clean] = true;
+    var link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'script';
+    link.href = srcWithQuery;
+    document.head.appendChild(link);
+  }
+
+  function prefetchLink(el) {
+    if (!el || el.tagName !== 'A' || !canPrefetch()) return;
+    var href = el.getAttribute('href');
+    if (!href || href.charAt(0) === '#') return;
+    if (el.target === '_blank' || el.hasAttribute('download')) return;
+    if (el.classList.contains('no-transition') || !sameSite(href)) return;
+
+    var a = document.createElement('a');
+    a.href = href;
+    if (a.pathname === location.pathname && a.search === location.search) return;
+
+    fetchHtml(a.href).catch(function () {});
+    var key = inferPageKeyFromPath(a.pathname);
+    var manifest = PAGE_MANIFEST[key];
+    if (manifest && manifest.scripts) {
+      for (var i = 0; i < manifest.scripts.length; i++) {
+        preloadScriptHint(manifest.scripts[i]);
+      }
+    }
   }
 
   function hardNavigate(href) {
@@ -357,6 +416,17 @@
     e.preventDefault();
     pjaxNavigate(href, true);
   });
+
+  /* 悬浮 / 聚焦 / 轻触站内链接时静默预热 HTML 与目标页脚本，点击切页零等待 */
+  if (CAN_PJAX) {
+    var onPrefetchIntent = function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (a) prefetchLink(a);
+    };
+    document.addEventListener('pointerover', onPrefetchIntent, { passive: true });
+    document.addEventListener('focusin', onPrefetchIntent, { passive: true });
+    document.addEventListener('touchstart', onPrefetchIntent, { passive: true });
+  }
 
   /* 浏览器前进 / 后退也走无缝 PJAX，音乐同样不断；关闭浏览器自动恢复滚动位置避免错位 */
   if (CAN_PJAX) {

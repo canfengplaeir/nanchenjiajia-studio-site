@@ -1423,7 +1423,6 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
 /* 纯文本备注行：占满整行、左对齐、弱化颜色，上方一条横线分割 */
 .meta-row.meta-note { grid-template-columns: 1fr; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.14); }
 .meta-row.meta-note dd { text-align: left; color: var(--white-dim); font-style: italic; letter-spacing: .4px; line-height: 1.55; }
-.meta-sub { display: block; color: var(--white-dim); text-align: right; }
 .album-info {
   flex: 1 1 auto;
   min-width: 0;
@@ -1453,16 +1452,6 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   font-size: 13px;
   letter-spacing: 5px;
   color: var(--white-dim);
-  text-transform: uppercase;
-}
-.disc-label {
-  margin: 34px 0 14px;
-  padding-top: 22px;
-  border-top: 1px solid var(--line);
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 6px;
-  color: var(--white);
   text-transform: uppercase;
 }
 .tracks {
@@ -2384,23 +2373,6 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   align-items: center;
   padding: 148px 40px 110px;
 }
-
-/* 等高线背景：固定铺满视口，位于内容之下；文字左移时 JS 加 .is-on 淡入，
-   同时画布内部自己从右往左「擦」出一条条等值线（见 archive.js 的 draw） */
-.arc-contours {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 1s ease;
-  /* 上下边缘压暗一点，别和导航栏抢注意力 */
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .3) 0%, #000 15%, #000 86%, rgba(0, 0, 0, .28) 100%);
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .3) 0%, #000 15%, #000 86%, rgba(0, 0, 0, .28) 100%);
-}
-.arc-contours.is-on { opacity: 1; }
 
 /* 等高线背景（独立版，供 GitHub 页复用）：固定铺满视口、位于内容之下、缓慢流动 */
 .bg-contours {

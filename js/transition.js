@@ -94,11 +94,11 @@
   /* 各页面按顺序需要的脚本与模块列表 */
   var PAGE_MANIFEST = {
     home: {
-      scripts: ['js/particles.js?v=4', 'js/script.js?v=64'],
+      scripts: ['js/particles.js?v=5', 'js/script.js?v=64'],
       modules: ['particles', 'home']
     },
     studio: {
-      scripts: ['js/particles.js?v=4', 'js/ribbon.js?v=7', 'js/works-list.js?v=3', 'js/works.js?v=12', 'js/studio.js?v=5', 'js/develop.js?v=1'],
+      scripts: ['js/particles.js?v=5', 'js/ribbon.js?v=7', 'js/works-list.js?v=3', 'js/works.js?v=12', 'js/studio.js?v=5', 'js/develop.js?v=1'],
       modules: ['particles', 'ribbon', 'works', 'studio', 'develop']
     },
     github: {
@@ -106,7 +106,7 @@
       modules: ['contours', 'github', 'githubAnim']
     },
     archive: {
-      scripts: ['js/particles.js?v=4', 'js/archive.js?v=48', 'js/gallery-list.js?v=2', 'js/gallery.js?v=12', 'js/develop.js?v=1'],
+      scripts: ['js/particles.js?v=5', 'js/archive.js?v=48', 'js/gallery-list.js?v=2', 'js/gallery.js?v=12', 'js/develop.js?v=1'],
       modules: ['particles', 'archive', 'gallery', 'develop']
     }
   };

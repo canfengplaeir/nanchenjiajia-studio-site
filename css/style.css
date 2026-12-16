@@ -1783,6 +1783,33 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   0%, 100% { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 12px 36px rgba(0, 0, 0, 0.65); }
   50%      { box-shadow: 0 0 22px rgba(255, 255, 255, 0.14), 0 14px 40px rgba(0, 0, 0, 0.72); }
 }
+/* 有音乐能量时：封面后的柔光与描边跟着低频起伏，静止时完全归零 */
+.album-left { position: relative; }
+.album-left::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -11%;
+  right: -11%;
+  top: 1%;
+  height: 70%;
+  border-radius: 28px;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 42%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.1) 42%, transparent 73%);
+  filter: blur(18px);
+  opacity: calc(var(--audio-pulse, 0) * 0.95);
+  transform: scale(calc(0.94 + var(--audio-pulse, 0) * 0.1));
+  transition: opacity 0.14s linear, transform 0.14s linear;
+  will-change: opacity, transform;
+}
+html.audio-live .album.is-playing .album-cover {
+  animation: none;
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: 0 0 var(--audio-glow, 16px) rgba(255, 255, 255, 0.17), 0 16px 42px rgba(0, 0, 0, 0.72);
+}
+@media (max-width: 720px) {
+  .album-left::before { left: 0; right: 0; top: 0; height: 100%; filter: blur(14px); }
+}
 .album-cover-sheen {
   position: absolute;
   inset: 0;

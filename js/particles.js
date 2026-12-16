@@ -2,6 +2,7 @@
    全站漂浮粒子：白色微光点从下往上缓缓浮起
    · 固定在窗口上（不随页面滚动），黑底处最清晰，不拦截点击
    · 桌面端指针经过时产生柔和微风散逸，滚动时叠加细腻纵向惯性漂移
+   · 播放音乐时读取全局音频引擎的实时低频能量：星尘随节拍微微呼吸、增亮、上扬
    · 遵循 prefers-reduced-motion，标签页切到后台自动停帧省电
    ============================================================ */
 (function () {
@@ -17,6 +18,14 @@
   const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const fine = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
   let W = 0, H = 0, dpr = 1, dots = [], raf = null;
+  const root = document.documentElement;
+  const audioEngine = window.NCJAudio || null;
+  let audioPlaying = false;
+  let audioUnsub = null;
+  let energy = 0;
+  let lastCssAt = 0;
+  let lastCssEnergy = -1;
+  let audioLive = false;
 
   // —— 可调参数 ——
   const DENSITY = 11000;   // 越小粒子越密（每颗平均占多少 CSS 像素）
@@ -28,6 +37,12 @@
   const ptr = { x: -9999, y: -9999, vx: 0, vy: 0, on: false };
   let lastScrollY = window.scrollY || 0;
   let scrollBoost = 0;
+
+  if (!reduce && audioEngine && typeof audioEngine.subscribe === 'function') {
+    audioUnsub = audioEngine.subscribe(function (snap) {
+      audioPlaying = !!(snap && snap.playing && !snap.muted);
+    });
+  }
 
   if (!reduce && fine) {
     window.addEventListener('pointermove', function (e) {
@@ -87,7 +102,49 @@
     for (let i = 0; i < n; i++) dots.push(makeDot(false, false));
   }
 
-  function tick() {
+  function readAudioEnergy(now) {
+    let target = 0;
+    if (audioPlaying) {
+      const pack = audioEngine.getAnalyser ? audioEngine.getAnalyser() : null;
+      if (pack && pack.analyser && pack.data) {
+        pack.analyser.getByteFrequencyData(pack.data);
+        const d = pack.data;
+        const lowN = Math.min(6, d.length);
+        const midN = Math.min(15, d.length);
+        let low = 0, mid = 0;
+        for (let i = 0; i < lowN; i++) low += d[i] || 0;
+        for (let i = 0; i < midN; i++) mid += d[i] || 0;
+        low = low / Math.max(1, lowN * 255);
+        mid = mid / Math.max(1, midN * 255);
+        target = Math.max(0, Math.min(1, low * 0.92 + mid * 0.28 - 0.09));
+      } else {
+        // 未挂接 Web Audio 的降级：给一段克制的合成律动，而不是完全静止
+        const sec = now * 0.001;
+        target = 0.18 + 0.12 * Math.sin(sec * 2.5) + 0.07 * Math.sin(sec * 5.1);
+      }
+    }
+    // 低频起音快、落点慢，像呼吸而不是闪烁
+    energy += (target - energy) * (target > energy ? 0.2 : 0.045);
+    if (energy < 0.002) energy = 0;
+    return energy;
+  }
+
+  function syncAudioCss(now) {
+    if (reduce || now - lastCssAt < 66) return;
+    lastCssAt = now;
+    const liveNow = energy > 0.035;
+    if (Math.abs(energy - lastCssEnergy) < 0.012 && liveNow === audioLive) return;
+    lastCssEnergy = energy;
+    audioLive = liveNow;
+    root.classList.toggle('audio-live', liveNow);
+    root.style.setProperty('--audio-pulse', energy.toFixed(3));
+    root.style.setProperty('--audio-glow', (16 + energy * 36).toFixed(1) + 'px');
+  }
+
+  function tick(now) {
+    if (now === undefined) now = performance.now();
+    const pulse = readAudioEnergy(now);
+    syncAudioCss(now);
     ctxCanvas.clearRect(0, 0, W, H);
     ctxCanvas.fillStyle = '#ffffff';
 
@@ -119,7 +176,7 @@
       p.by *= 0.92;
 
       p.x += p.vx + p.bx;
-      p.y += p.vy + p.by + sb * p.d;
+      p.y += p.vy + p.by + sb * p.d - pulse * (0.24 + p.d * 0.5) * dpr;
       p.pa += p.ps;
 
       if (p.y < -18 * dpr) { dots[i] = makeDot(true, false); continue; }
@@ -128,9 +185,10 @@
       if (p.x >  W + 12 * dpr) p.x = -12 * dpr;
 
       const glow = Math.min(0.28, (Math.abs(p.bx) + Math.abs(p.by)) * 0.08);
-      ctxCanvas.globalAlpha = Math.min(0.88, Math.max(0.03, p.a + Math.sin(p.pa) * 0.12 + glow));
+      const beat = pulse * (0.10 + 0.10 * p.d);
+      ctxCanvas.globalAlpha = Math.min(0.94, Math.max(0.03, p.a + Math.sin(p.pa) * 0.12 + glow + beat));
       ctxCanvas.beginPath();
-      ctxCanvas.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctxCanvas.arc(p.x, p.y, p.r * (1 + pulse * (0.22 + 0.24 * p.d)), 0, Math.PI * 2);
       ctxCanvas.fill();
     }
     ctxCanvas.globalAlpha = 1;
@@ -176,6 +234,10 @@
   return function cleanup() {
     stop();
     clearTimeout(resizeTimer);
+    if (audioUnsub) { audioUnsub(); audioUnsub = null; }
+    root.classList.remove('audio-live');
+    root.style.removeProperty('--audio-pulse');
+    root.style.removeProperty('--audio-glow');
   };
   }
 

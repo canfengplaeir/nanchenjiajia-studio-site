@@ -540,6 +540,24 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   background:
     linear-gradient(to bottom, rgba(0, 0, 0, 0.36) 0%, rgba(0, 0, 0, 0) 22%, rgba(0, 0, 0, 0) 64%, rgba(0, 0, 0, 0.72) 100%);
 }
+@media (max-width: 900px) {
+  .hero-vignette::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 78%;
+    height: 66%;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.97) 32%,
+                rgba(0, 0, 0, 0.48) 56%, rgba(0, 0, 0, 0) 100%);
+    -webkit-mask-image: linear-gradient(to top, #000 0%, #000 62%, transparent 100%);
+    mask-image: linear-gradient(to top, #000 0%, #000 62%, transparent 100%);
+    transition: opacity 0.28s ease;
+  }
+  .hero-frame.is-crop-tight .hero-vignette::before { opacity: 1; }
+}
 
 .hero-caption {
   position: absolute;
@@ -758,7 +776,15 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   flex-direction: column;
 }
 @media (max-width: 720px) {
-  .sec-kicker-bar { margin-bottom: 6px; }
+  .sec-kicker-bar { align-items: center; gap: 8px; margin-bottom: 6px; }
+  .sec-kicker,
+  .sec-kicker-tag { white-space: nowrap; }
+  .sec-kicker { font-size: 9px; letter-spacing: 2px; }
+  .sec-kicker-tag { font-size: 8px; letter-spacing: 1.5px; }
+}
+
+@media (max-width: 360px) {
+  .sec-kicker-tag { display: none; }
 }
 
 .code-body {
@@ -990,7 +1016,8 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   .fl-sub { display: none; }
   .footer--links { --fl-top: 170px; --fl-pad-top: calc(32px * var(--fl-scale)); }
   .fl-name { font-size: 12px; letter-spacing: .02em; }
-  .fl-copy { padding: 0 20px calc(34px * var(--fl-scale)); letter-spacing: 3px; }
+  .fl-copy { padding: 0 20px calc(72px * var(--fl-scale)); letter-spacing: 3px; }
+  .footer { padding-bottom: 78px; }
 }
 
 /* ============ STUDIO 页面（专辑） ============ */
@@ -2190,6 +2217,9 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   display: flex;
   align-items: center;
   padding: 148px 40px 110px;
+  /* 粒子 logo 的光晕（::before）向四周多扩了 10%；窄屏下别让装饰元素撑宽页面 */
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* 等高线背景（独立版，供 GitHub 页复用）：固定铺满视口、位于内容之下、缓慢流动 */

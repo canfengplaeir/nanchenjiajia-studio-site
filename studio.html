@@ -34,7 +34,7 @@
   </script>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/plus-jakarta-sans-400.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-mono-400.woff2" crossorigin />
-  <link rel="stylesheet" href="css/style.css?v=126" />
+  <link rel="stylesheet" href="css/style.css?v=145" />
   <script>
     try {
       document.documentElement.classList.add('js-on');
@@ -45,6 +45,8 @@
   </script>
 </head>
 <body>
+
+  <a class="skip-link" href="#mainContent">跳到主要内容</a>
 
   <div class="grain-overlay" aria-hidden="true"></div>
   <div class="page-veil" id="pageVeil" aria-hidden="true"></div>
@@ -57,7 +59,7 @@
     </a>
     <nav class="menu" id="siteMenu">
       <a href="index.html"><span>HOME</span></a>
-      <a href="studio.html" class="active"><span>STUDIO</span></a>
+      <a href="studio.html" class="active" aria-current="page"><span>STUDIO</span></a>
       <a href="github.html"><span>GITHUB</span></a>
       <a href="archive.html"><span>ARCHIVE</span></a>
     </nav>
@@ -69,9 +71,17 @@
 
   <!-- 主体：专辑页面 -->
   <div id="pjaxRoot" data-page="studio">
-    <main class="music-page">
+    <main class="music-page" id="mainContent" tabindex="-1">
+      <span class="section-ghost" aria-hidden="true">03</span>
       <section class="album">
         <div class="album-left">
+          <div class="album-disc" aria-hidden="true">
+            <span class="album-disc-label">
+              <b>DEVCL</b>
+              <small>SIDE A · 33⅓ RPM</small>
+              <i></i>
+            </span>
+          </div>
           <div class="album-cover">
             <img src="assets/j_m_DVSP-0160.webp" data-ncj-asset="root:j_m_DVSP-0160.webp" alt="Everything — album cover" decoding="async" />
           </div>
@@ -120,6 +130,10 @@
             <p class="album-sub">DEVCL SELECTION</p>
           </header>
 
+          <div class="tracks-top" aria-hidden="true">
+            <span>Tracklist</span>
+            <span>12 cuts / select to play</span>
+          </div>
           <ol class="tracks">
             <li class="track track-mirror" data-play="mirror" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 Mirror"><span class="t-no">01</span><span class="t-title">Mirror</span><span class="t-artist">HoneyComeBear</span></li>
             <li class="track track-soda" data-play="soda" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 SODA"><span class="t-no">02</span><span class="t-title">SODA</span><span class="t-artist">ちびた, そらいろくらぶ</span></li>
@@ -153,11 +167,16 @@
     <section class="works" id="works" aria-labelledby="worksTitle"
              data-works="assets/works-thumb/" data-work-count="63" data-ext="webp">
       <div class="works-head">
-        <span class="works-kicker">04 /</span>
-        <span class="works-title" id="worksTitle">YUNA ゆうな</span>
-        <span class="works-sub">Excellent illustration</span>
-        <button type="button" class="works-shuffle" id="worksShuffle" aria-label="重新随机排列作品">SHUFFLE ↻</button>
-        <span class="works-count" id="worksCount">63</span>
+        <div class="works-heading">
+          <span class="works-kicker">04 / GALLERY</span>
+          <span class="works-title" id="worksTitle">YUNA ゆうな</span>
+          <span class="works-sub">Excellent illustration</span>
+          <span class="works-hint" aria-hidden="true"><i></i>Move to reveal</span>
+        </div>
+        <div class="works-tools">
+          <button type="button" class="works-shuffle" id="worksShuffle" aria-label="重新随机排列作品">SHUFFLE <span class="ws-glyph" aria-hidden="true">↻</span></button>
+          <span class="works-count"><b id="worksCount">63</b> WORKS</span>
+        </div>
       </div>
       <div class="works-grid" id="worksGrid"></div>
     </section>
@@ -216,14 +235,15 @@
   <script defer src="js/media-config.js?v=2"></script>
   <script defer src="js/typewriter-sfx.js?v=1"></script>
   <script defer src="js/audio-engine.js?v=3"></script>
-  <script defer src="js/transition.js?v=6"></script>
-  <script defer src="js/nav.js?v=4"></script>
+  <script defer src="js/transition.js?v=16"></script>
+  <script defer src="js/nav.js?v=6"></script>
   <script defer src="js/bgm.js?v=12"></script>
-  <script defer src="js/particles.js?v=4"></script>
+  <script defer src="js/particles.js?v=5"></script>
   <script defer src="js/ribbon.js?v=7"></script>
   <script defer src="js/works-list.js?v=3"></script>
-  <script defer src="js/works.js?v=11"></script>
-  <script defer src="js/studio.js?v=4"></script>
-  <script defer src="js/motion.js?v=3"></script>
+  <script defer src="js/works.js?v=12"></script>
+  <script defer src="js/studio.js?v=5"></script>
+  <script defer src="js/develop.js?v=1"></script>
+  <script defer src="js/motion.js?v=4"></script>
 </body>
 </html>

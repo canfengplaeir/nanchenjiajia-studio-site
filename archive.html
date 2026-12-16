@@ -34,7 +34,7 @@
   </script>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/plus-jakarta-sans-400.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-mono-400.woff2" crossorigin />
-  <link rel="stylesheet" href="css/style.css?v=126" />
+  <link rel="stylesheet" href="css/style.css?v=145" />
   <script>
     try {
       document.documentElement.classList.add('js-on');
@@ -45,6 +45,8 @@
   </script>
 </head>
 <body>
+
+  <a class="skip-link" href="#mainContent">跳到主要内容</a>
 
   <div class="grain-overlay" aria-hidden="true"></div>
   <div class="page-veil" id="pageVeil" aria-hidden="true"></div>
@@ -59,7 +61,7 @@
       <a href="index.html"><span>HOME</span></a>
       <a href="studio.html"><span>STUDIO</span></a>
       <a href="github.html"><span>GITHUB</span></a>
-      <a href="archive.html" class="active"><span>ARCHIVE</span></a>
+      <a href="archive.html" class="active" aria-current="page"><span>ARCHIVE</span></a>
     </nav>
     <button class="menu-toggle" id="menuToggle" type="button"
             aria-label="打开菜单" aria-controls="siteMenu" aria-expanded="false">
@@ -72,7 +74,8 @@
     <canvas class="bg-particles" id="bgParticles" aria-hidden="true"></canvas>
 
     <!-- 主体：ARCHIVE 页 -->
-    <main class="archive-page">
+    <main class="archive-page" id="mainContent" tabindex="-1">
+      <span class="section-ghost" aria-hidden="true">06</span>
       <div class="arc-grid">
 
         <div class="arc-text">
@@ -122,9 +125,11 @@
           </div>
         </div>
 
-        <div class="arc-visual">
+        <div class="arc-visual" id="arcVisual" role="button" tabindex="-1" aria-disabled="true"
+             aria-label="触碰粒子标志，看它散开并重组成隐藏留言">
           <canvas class="arc-logo" id="arcLogo" aria-hidden="true"></canvas>
           <img class="arc-logo-img" id="arcLogoImg" src="assets/logo.svg" alt="DEVCL 标志" />
+          <span class="arc-logo-hint" aria-hidden="true">TOUCH / RECOMPOSE</span>
         </div>
 
       </div>
@@ -140,6 +145,7 @@
           </div>
           <div class="arc-gal-meta">
             <span class="arc-gal-count"><b id="arcGalCount">—</b> FRAMES</span>
+            <span class="arc-gal-develop" aria-hidden="true">MOVE TO REVEAL</span>
             <span class="arc-gal-hint">SCROLL TO DRIFT<i></i></span>
           </div>
         </div>
@@ -203,13 +209,14 @@
   <script defer src="js/media-config.js?v=2"></script>
   <script defer src="js/typewriter-sfx.js?v=1"></script>
   <script defer src="js/audio-engine.js?v=3"></script>
-  <script defer src="js/transition.js?v=6"></script>
-  <script defer src="js/nav.js?v=4"></script>
+  <script defer src="js/transition.js?v=16"></script>
+  <script defer src="js/nav.js?v=6"></script>
   <script defer src="js/bgm.js?v=12"></script>
-  <script defer src="js/particles.js?v=4"></script>
-  <script defer src="js/archive.js?v=48"></script>
+  <script defer src="js/particles.js?v=5"></script>
+  <script defer src="js/archive.js?v=50"></script>
   <script defer src="js/gallery-list.js?v=2"></script>
-  <script defer src="js/gallery.js?v=11"></script>
-  <script defer src="js/motion.js?v=3"></script>
+  <script defer src="js/gallery.js?v=12"></script>
+  <script defer src="js/develop.js?v=1"></script>
+  <script defer src="js/motion.js?v=4"></script>
 </body>
 </html>

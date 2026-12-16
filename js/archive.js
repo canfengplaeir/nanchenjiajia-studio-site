@@ -25,6 +25,7 @@
 
   var logoCvs = doc.getElementById('arcLogo');
   var logoImg = doc.getElementById('arcLogoImg');
+  var logoVisual = doc.querySelector('.arc-visual');
   var typeEls = [].slice.call(doc.querySelectorAll('.arc-type'));
   var socialEl = doc.querySelector('.arc-social');
 
@@ -313,6 +314,7 @@
     var trail = [], TRAIL_LIFE = 0.7, TRAIL_STEP = 8, TRAIL_MAX = 44;
     var ptW = [];                                    /* 每个轨迹点当帧的刀身权重，每帧重算一次 */
     var lastT = 0;
+    var pulseTimer = 0, phase = 'logo';
 
     function fail() {                                /* 采不到点（比如 file:// 画布被污染）就退回 SVG */
       cvs.style.display = 'none';
@@ -370,13 +372,15 @@
           var ang = Math.random() * Math.PI * 2;
           var rad = (0.52 + Math.random() * 0.6) * Math.max(W, H);
 
+          var pd = (gx / W) * 0.42 + Math.random() * 0.14;
           pts.push({
             tx: gx, ty: gy,
+            lx: gx, ly: gy, ld: pd,                     /* 原始 logo 的格点，重聚时回到这里 */
             sx: W / 2 + Math.cos(ang) * rad,
             sy: H / 2 + Math.sin(ang) * rad * 0.6,
             ox: 0, oy: 0,                            /* 相对格点的位移 */
             vx: 0, vy: 0,                            /* 位移的速度（px/帧，参考项目的 vx/vy） */
-            d: (gx / W) * 0.42 + Math.random() * 0.14,
+            d: pd,
             /* 原地微晃：以格子中心为原点，两个不同频率的正弦叠加，
                每颗点的相位/频率/幅度都不同，看起来像整片在轻轻呼吸 */
             a: 0.7 + Math.random() * 0.7,             /* 幅度（CSS px） */
@@ -390,6 +394,104 @@
 
       ready = pts.length > 0;
       return ready;
+    }
+
+    /* 把一句话栅格化成点阵：每隔 2px 取一个 alpha 采样点，再打乱分配给现有粒子 */
+    function sampleMessage(text) {
+      if (!W || !H) return null;
+      var off = doc.createElement('canvas');
+      off.width = Math.round(W);
+      off.height = Math.round(H);
+      var ox = off.getContext('2d');
+      if (!ox) return null;
+      var ff = '"Plus Jakarta Sans", "Microsoft YaHei UI", sans-serif';
+      var fs = H * 0.54;
+      ox.clearRect(0, 0, off.width, off.height);
+      ox.fillStyle = '#fff';
+      ox.textAlign = 'center';
+      ox.textBaseline = 'middle';
+      ox.font = '300 ' + fs + 'px ' + ff;
+      var mw = ox.measureText(text).width || 1;
+      if (mw > W * 0.84) {
+        fs *= (W * 0.84) / mw;
+        ox.font = '300 ' + fs + 'px ' + ff;
+      }
+      ox.fillText(text, W / 2, H / 2 + fs * 0.03);
+      var data = ox.getImageData(0, 0, off.width, off.height).data;
+      var out = [];
+      for (var y = 0; y < off.height; y += 2) {
+        for (var x = 0; x < off.width; x += 2) {
+          if (data[(y * off.width + x) * 4 + 3] > 110) out.push({ x: x, y: y });
+        }
+      }
+      if (!out.length) return null;
+      for (var i = out.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = out[i]; out[i] = out[j]; out[j] = t;
+      }
+      return out;
+    }
+
+    function setMode(mode) {
+      phase = mode;
+      if (cvs.parentNode) cvs.parentNode.setAttribute('data-logo-mode', mode);
+    }
+
+    function rememberCurrent(p) {
+      p.sx = p.tx + p.ox;
+      p.sy = p.ty + p.oy;
+      p.ox = 0; p.oy = 0;
+      p.vx = 0; p.vy = 0;
+    }
+
+    function pulseLogo(text) {
+    if (!playing || !ready || phase !== 'logo') return false;
+      if (!reduce && performance.now() - t0 < DUR * 1000 + 240) return false;
+      var samples = sampleMessage(text || 'HELLO, HUMAN');
+      if (!samples) return false;
+      var n = samples.length;
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i];
+        var m = samples[i % n];
+        rememberCurrent(p);
+        p.tx = m.x + (i >= n ? (Math.random() - 0.5) * 1.6 : 0);
+        p.ty = m.y + (i >= n ? (Math.random() - 0.5) * 1.6 : 0);
+        p.d = Math.random() * 0.22;
+      }
+      trail.length = 0;
+      ptW.length = 0;
+      t0 = performance.now();
+      lastT = 0;
+      setMode('text');
+      if (reduce) {
+        for (var ri = 0; ri < pts.length; ri++) {
+          pts[ri].sx = pts[ri].tx;
+          pts[ri].sy = pts[ri].ty;
+        }
+        render(6);
+      }
+      clearTimeout(pulseTimer);
+      pulseTimer = setTimeout(function () {
+        if (!playing || phase !== 'text') return;
+        for (var k = 0; k < pts.length; k++) {
+          var q = pts[k];
+          rememberCurrent(q);
+          q.tx = q.lx; q.ty = q.ly; q.d = q.ld;
+        }
+        trail.length = 0;
+        ptW.length = 0;
+        t0 = performance.now();
+        lastT = 0;
+        setMode('logo');
+        if (reduce) {
+          for (var rk = 0; rk < pts.length; rk++) {
+            pts[rk].sx = pts[rk].tx;
+            pts[rk].sy = pts[rk].ty;
+          }
+          render(6);
+        }
+      }, 3300);
+      return true;
     }
 
     function render(t) {
@@ -546,6 +648,7 @@
       }
       playing = true;
       if (cvs.parentNode) cvs.parentNode.classList.add('is-on');
+      setMode('logo');
       t0 = performance.now();
       if (reduce) { render(6); return; }             /* 少动效：直接到位，不跑循环 */
       raf = requestAnimationFrame(frame);
@@ -584,6 +687,9 @@
       rt = setTimeout(function () {
         if (!playing) return;
         if (sample()) {
+          clearTimeout(pulseTimer);
+          pulseTimer = 0;
+          setMode('logo');
           t0 = performance.now() - 3400;             /* 已到位，别再来一次飞入 */
         } else {
           playing = false;
@@ -595,10 +701,14 @@
 
     return {
       start: start,
+      pulse: pulseLogo,
       stop: function () {
         playing = false;
         if (raf) { cancelAnimationFrame(raf); raf = 0; }
         clearTimeout(rt);
+        clearTimeout(pulseTimer);
+        pulseTimer = 0;
+        phase = 'logo';
       }
     };
   }
@@ -612,7 +722,28 @@
 
   function reveal() {
     revealed = true;
+    if (logoVisual) {
+      logoVisual.tabIndex = 0;
+      logoVisual.classList.add('is-ready');
+      logoVisual.removeAttribute('aria-disabled');
+    }
     revealTimer = setTimeout(function () { if (logo) logo.start(); }, 220);
+  }
+
+  // 粒子彩蛋：点击 / Enter / Space / 轻触，让点阵散开并聚成一句话
+  function pulseEmblem() {
+    if (!logo || !revealed) return;
+    if (logoVisual && logoVisual.getAttribute('aria-disabled') === 'true') return;
+    logo.pulse('HELLO,  HUMAN');
+  }
+  if (logoVisual) {
+    logoVisual.addEventListener('click', pulseEmblem, sigOpt);
+    logoVisual.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        pulseEmblem();
+      }
+    }, sigOpt);
   }
 
   function showAll() {                              /* 兜底：把字直接亮出来 */

@@ -121,6 +121,11 @@
     if ($('ghBio'))   $('ghBio').textContent   = person.bio;
     const link = $('ghLink');
     if (link) link.href = person.url;
+    const idx = $('ghIdx');
+    if (idx) {
+      const cur = PEOPLE.indexOf(person) + 1;
+      idx.textContent = (cur < 10 ? '0' : '') + cur + ' / ' + (PEOPLE.length < 10 ? '0' : '') + PEOPLE.length;
+    }
   }
 
   /* ============================================================
@@ -510,7 +515,7 @@
     }
     const qs = function (s) { return document.querySelector(s); };
     const avatar = qs('.gh-avatar');
-    const texts  = [qs('.gh-name'), qs('.gh-login'), qs('.gh-bio'), qs('.gh-link')].filter(Boolean);
+    const texts  = [qs('.gh-index'), qs('.gh-name'), qs('.gh-login'), qs('.gh-bio'), qs('.gh-link')].filter(Boolean);
     const wrap   = qs('.gh-graph-wrap');
     const repos  = gsap.utils.toArray('.gh-repo');
 
@@ -526,7 +531,7 @@
         renderCurrent();
 
         const nAvatar = qs('.gh-avatar');
-        const nTexts  = [qs('.gh-name'), qs('.gh-login'), qs('.gh-bio'), qs('.gh-link')].filter(Boolean);
+        const nTexts  = [qs('.gh-index'), qs('.gh-name'), qs('.gh-login'), qs('.gh-bio'), qs('.gh-link')].filter(Boolean);
         const nWrap   = qs('.gh-graph-wrap');
         const nRepos  = gsap.utils.toArray('.gh-repo');
         const incoming = [nAvatar, nWrap].concat(nTexts).concat(nRepos).filter(Boolean);

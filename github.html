@@ -34,7 +34,7 @@
   </script>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/plus-jakarta-sans-400.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-mono-400.woff2" crossorigin />
-  <link rel="stylesheet" href="css/style.css?v=129" />
+  <link rel="stylesheet" href="css/style.css?v=131" />
   <script>
     try {
       document.documentElement.classList.add('js-on');
@@ -69,6 +69,7 @@
 
   <div id="pjaxRoot" data-page="github">
     <main class="gh-page">
+      <span class="section-ghost" aria-hidden="true">05</span>
 
       <div class="sec-kicker-bar gh-kicker-bar">
         <span class="sec-kicker">SECTION 05 &nbsp;/&nbsp; OPEN SOURCE</span>
@@ -87,6 +88,7 @@
             <img class="gh-avatar" id="ghAvatar" src="assets/avatar-yunshangnanchen.webp"
                  data-ncj-asset="root:avatar-yunshangnanchen.webp" alt="NanchenJiaJia 头像" decoding="async" />
           </div>
+          <p class="gh-index"><span>Member profile</span><b id="ghIdx">01 / 03</b></p>
           <h1 class="gh-name" id="ghName">NanchenJiaJia</h1>
           <p class="gh-login" id="ghLogin">@yunshangnanchen</p>
           <p class="gh-bio" id="ghBio">幻想终将实现</p>
@@ -114,7 +116,10 @@
 
       <!-- 下排：主页项目 -->
       <section class="gh-repos-sec">
-        <h2 class="gh-sec-title">· MY PROJECT ·</h2>
+        <header class="gh-sec-head">
+          <p class="gh-sec-kicker">OPEN SOURCE / SELECTED REPOSITORIES</p>
+          <h2 class="gh-sec-title">MY PROJECT</h2>
+        </header>
         <div class="gh-repos" id="ghRepos"></div>
       </section>
 
@@ -176,7 +181,7 @@
   <script defer src="js/nav.js?v=5"></script>
   <script defer src="js/bgm.js?v=12"></script>
   <script defer src="js/contours.js?v=2"></script>
-  <script defer src="js/github.js?v=18"></script>
+  <script defer src="js/github.js?v=19"></script>
   <script defer src="js/github-anim.js?v=3"></script>
   <script defer src="js/motion.js?v=6"></script>
 </body>

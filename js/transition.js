@@ -106,7 +106,7 @@
       modules: ['contours', 'github', 'githubAnim']
     },
     archive: {
-      scripts: ['js/particles.js?v=5', 'js/archive.js?v=48', 'js/gallery-list.js?v=2', 'js/gallery.js?v=12', 'js/develop.js?v=1'],
+      scripts: ['js/particles.js?v=5', 'js/archive.js?v=50', 'js/gallery-list.js?v=2', 'js/gallery.js?v=12', 'js/develop.js?v=1'],
       modules: ['particles', 'archive', 'gallery', 'develop']
     }
   };

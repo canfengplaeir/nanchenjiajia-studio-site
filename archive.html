@@ -34,7 +34,7 @@
   </script>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/plus-jakarta-sans-400.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-mono-400.woff2" crossorigin />
-  <link rel="stylesheet" href="css/style.css?v=138" />
+  <link rel="stylesheet" href="css/style.css?v=139" />
   <script>
     try {
       document.documentElement.classList.add('js-on');
@@ -125,9 +125,11 @@
           </div>
         </div>
 
-        <div class="arc-visual">
+        <div class="arc-visual" id="arcVisual" role="button" tabindex="-1" aria-disabled="true"
+             aria-label="触碰粒子标志，看它散开并重组成隐藏留言">
           <canvas class="arc-logo" id="arcLogo" aria-hidden="true"></canvas>
           <img class="arc-logo-img" id="arcLogoImg" src="assets/logo.svg" alt="DEVCL 标志" />
+          <span class="arc-logo-hint" aria-hidden="true">TOUCH / RECOMPOSE</span>
         </div>
 
       </div>
@@ -207,11 +209,11 @@
   <script defer src="js/media-config.js?v=2"></script>
   <script defer src="js/typewriter-sfx.js?v=1"></script>
   <script defer src="js/audio-engine.js?v=3"></script>
-  <script defer src="js/transition.js?v=11"></script>
+  <script defer src="js/transition.js?v=13"></script>
   <script defer src="js/nav.js?v=6"></script>
   <script defer src="js/bgm.js?v=12"></script>
   <script defer src="js/particles.js?v=5"></script>
-  <script defer src="js/archive.js?v=48"></script>
+  <script defer src="js/archive.js?v=50"></script>
   <script defer src="js/gallery-list.js?v=2"></script>
   <script defer src="js/gallery.js?v=12"></script>
   <script defer src="js/develop.js?v=1"></script>

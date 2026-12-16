@@ -291,6 +291,7 @@ const homeCleanups = [];
   const edge    = document.getElementById('cropEdge');
   const hint    = document.getElementById('scrollHint');
   const caption = document.querySelector('.hero-caption');
+  const cover   = document.querySelector('.hero-cover');
   const sticky  = document.querySelector('.hero-sticky');
   const heroImg = document.getElementById('heroImg');
   const root    = document.documentElement;
@@ -385,6 +386,9 @@ const homeCleanups = [];
         if (!reduce) {
           caption.style.transform = 'translate3d(0,' + (-raw * 28).toFixed(1) + 'px,0)';
         }
+      }
+      if (cover) {
+        cover.style.opacity = raw > 0.04 ? Math.max(0, 1 - raw * 2.75).toFixed(3) : '1';
       }
     }
 

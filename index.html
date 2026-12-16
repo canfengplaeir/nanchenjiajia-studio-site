@@ -45,7 +45,7 @@
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/plus-jakarta-sans-400.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-mono-400.woff2" crossorigin />
   <link rel="preload" as="image" type="image/jpeg" href="assets/hero.jpeg" />
-  <link rel="stylesheet" href="css/style.css?v=139" />
+  <link rel="stylesheet" href="css/style.css?v=145" />
   <script>
     try {
       document.documentElement.classList.add('js-on');
@@ -106,9 +106,17 @@
             <img class="hero-img" id="heroImg" src="assets/hero.jpeg" data-ncj-asset="root:hero.jpeg" alt="DEVCL 主页插画" fetchpriority="high" decoding="async" />
           </picture>
           <div class="hero-vignette" aria-hidden="true"></div>
-          <div class="hero-edition" aria-hidden="true">
-            <span>VOL. 01 <i></i> MONOCHROME JOURNAL</span>
-            <span>EST. 2026 <i></i> DEVCL STUDIO</span>
+          <div class="hero-cover">
+            <div class="hc-copy">
+              <p class="hc-eyebrow">INDEPENDENT CREATIVE &amp; TECH STUDIO</p>
+              <h1 class="hc-title" aria-label="DEVCL — Independent Creative &amp; Tech Studio">
+                <span>DEV</span><span>CL</span>
+              </h1>
+              <p class="hc-cn">独立创意与技术的交界处</p>
+              <p class="hc-quote">“记忆决定意识，亦或是意识存在记忆”</p>
+              <p class="hc-tagline">SOUND <i></i> VISION <i></i> CODE <i></i> MEMORY</p>
+              <p class="hc-foot"><span>VOL. 01 — MONOCHROME JOURNAL</span><span>WWW.DEVCL.TOP</span></p>
+            </div>
           </div>
           <div class="hero-caption">
             <p class="caption-line">“记忆决定意识，亦或是意识存在记忆”</p>
@@ -163,33 +171,106 @@
         <!-- 三位成员切换器：三个横杠，点击或方向键切换 -->
         <div class="people-switch" id="peopleSwitch" role="tablist" aria-label="切换成员"></div>
 
-        <!-- 站内三栏策展索引：直达 STUDIO / GITHUB / ARCHIVE -->
-        <nav class="home-index" aria-label="站内索引">
-          <a class="hi-card" href="studio.html">
-            <div class="hi-top">
-              <span class="hi-no">03 — 04</span>
-              <span class="hi-arrow" aria-hidden="true">↗</span>
+      </section>
+
+      <!-- 首页「三重世界」：宽屏横向滚动翻页；窄屏 / 减少动态效果时自动变为纵向章节 -->
+      <section class="worlds" id="worlds" aria-label="DEVCL 三重世界：声音、代码与记忆">
+        <div class="worlds-sticky">
+          <div class="worlds-head" aria-hidden="true">
+            <span class="wh-title">THREE WORLDS / 三重世界</span>
+            <span class="wh-progress"><i id="worldsBar"></i></span>
+            <span class="wh-count"><b id="worldsIdx">01</b> / 03 <em id="worldsName">STUDIO</em></span>
+          </div>
+
+          <div class="worlds-viewport">
+            <div class="worlds-track" id="worldsTrack">
+
+              <a class="world-panel world-panel--studio" href="studio.html" data-world-name="STUDIO">
+                <span class="wp-bgnum" aria-hidden="true">01</span>
+                <div class="wp-copy">
+                  <span class="wp-kicker">WORLD 01 / 03 <i></i> SOUND &amp; VISION</span>
+                  <h2 class="wp-title">
+                    <span class="wp-line wp-line--outline">SOUND</span>
+                    <span class="wp-line wp-line--solid">&amp; VISION</span>
+                  </h2>
+                  <p class="wp-cn">声音与视觉的共振</p>
+                  <p class="wp-desc">十二首精选原声，六十三幅插画。让耳朵先进入，再让眼睛留下来。</p>
+                  <span class="wp-meta"><b>12</b> TRACKS <i></i> <b>63</b> WORKS</span>
+                  <span class="wp-cta">ENTER STUDIO <i aria-hidden="true">↗</i></span>
+                </div>
+                <div class="wp-visual wp-visual--studio" aria-hidden="true">
+                  <span class="wp-visual-label">SIDE A / NOW SPINNING</span>
+                  <span class="wp-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                  <figure class="wp-cover">
+                    <img src="assets/j_m_DVSP-0160.webp" alt="" loading="lazy" decoding="async" />
+                  </figure>
+                  <span class="wp-visual-note">EVERYTHING — DVSP-0160</span>
+                </div>
+              </a>
+
+              <a class="world-panel world-panel--github" href="github.html" data-world-name="GITHUB">
+                <span class="wp-bgnum" aria-hidden="true">02</span>
+                <div class="wp-copy">
+                  <span class="wp-kicker">WORLD 02 / 03 <i></i> OPEN SOURCE</span>
+                  <h2 class="wp-title">
+                    <span class="wp-line wp-line--solid">OPEN</span>
+                    <span class="wp-line wp-line--outline">SOURCE</span>
+                  </h2>
+                  <p class="wp-cn">把想法写成可运行的东西</p>
+                  <p class="wp-desc">团队成员的仓库、贡献与实验现场。代码，是另一种诚实的手稿。</p>
+                  <span class="wp-meta"><b>03</b> MEMBERS <i></i> ALWAYS BUILDING</span>
+                  <span class="wp-cta">VIEW REPOSITORIES <i aria-hidden="true">↗</i></span>
+                </div>
+                <div class="wp-visual wp-visual--github" aria-hidden="true">
+                  <div class="wp-terminal">
+                    <div class="wp-term-head">
+                      <span class="wp-term-dots"><i></i><i></i><i></i></span>
+                      <span>~/devcl/readme</span>
+                    </div>
+                    <pre><code>$ whoami
+independent creative studio
+
+$ cat stack.txt
+C · Python · Kotlin · Rust · Vue
+
+$ git status
+On branch: always building</code></pre>
+                  </div>
+                  <span class="wp-visual-note">OPEN SOURCE / DEVCL LABS</span>
+                </div>
+              </a>
+
+              <a class="world-panel world-panel--archive" href="archive.html" data-world-name="ARCHIVE">
+                <span class="wp-bgnum" aria-hidden="true">03</span>
+                <div class="wp-copy">
+                  <span class="wp-kicker">WORLD 03 / 03 <i></i> MEMORY &amp; ARCHIVE</span>
+                  <h2 class="wp-title">
+                    <span class="wp-line wp-line--outline">MEMORY</span>
+                    <span class="wp-line wp-line--solid">ARCHIVE</span>
+                  </h2>
+                  <p class="wp-cn">给记忆一个可以翻阅的形状</p>
+                  <p class="wp-desc">九十八帧 SWAV 图像档案、粒子徽记与四条联络通道。<br />把时间做成一本可以滑动的画册。</p>
+                  <span class="wp-meta"><b>98</b> FRAMES <i></i> SECTIONS 06 — 07</span>
+                  <span class="wp-cta">ENTER ARCHIVE <i aria-hidden="true">↗</i></span>
+                </div>
+                <div class="wp-visual wp-visual--archive" aria-hidden="true">
+                  <span class="wp-visual-label">SWAV / IMAGE ARCHIVE</span>
+                  <figure class="wp-photo wp-photo--a"><img src="assets/gallery-thumb/g012.webp" alt="" loading="lazy" decoding="async" /></figure>
+                  <figure class="wp-photo wp-photo--b"><img src="assets/gallery-thumb/g028.webp" alt="" loading="lazy" decoding="async" /></figure>
+                  <figure class="wp-photo wp-photo--c"><img src="assets/gallery-thumb/g044.webp" alt="" loading="lazy" decoding="async" /></figure>
+                  <span class="wp-visual-note">98 FRAMES / SCROLL TO DRIFT</span>
+                </div>
+              </a>
+
             </div>
-            <span class="hi-name">STUDIO</span>
-            <span class="hi-desc">12 Soundtracks &amp; 63 Illustrations</span>
-          </a>
-          <a class="hi-card" href="github.html">
-            <div class="hi-top">
-              <span class="hi-no">05</span>
-              <span class="hi-arrow" aria-hidden="true">↗</span>
-            </div>
-            <span class="hi-name">GITHUB</span>
-            <span class="hi-desc">DEVCL Open Source &amp; Contributions</span>
-          </a>
-          <a class="hi-card" href="archive.html">
-            <div class="hi-top">
-              <span class="hi-no">06 — 07</span>
-              <span class="hi-arrow" aria-hidden="true">↗</span>
-            </div>
-            <span class="hi-name">ARCHIVE</span>
-            <span class="hi-desc">Particle Emblem &amp; 98 SWAV Frames</span>
-          </a>
-        </nav>
+          </div>
+
+          <div class="worlds-foot" aria-hidden="true">
+            <span>SCROLL / 横向翻阅</span>
+            <span class="wf-dots"><i></i><i></i><i></i></span>
+            <span>DEVCL / WWW.DEVCL.TOP</span>
+          </div>
+        </div>
       </section>
 
       <footer class="footer">
@@ -209,11 +290,12 @@
   <script defer src="js/media-config.js?v=2"></script>
   <script defer src="js/typewriter-sfx.js?v=1"></script>
   <script defer src="js/audio-engine.js?v=3"></script>
-  <script defer src="js/transition.js?v=13"></script>
+  <script defer src="js/transition.js?v=16"></script>
   <script defer src="js/nav.js?v=6"></script>
   <script defer src="js/bgm.js?v=12"></script>
   <script defer src="js/particles.js?v=5"></script>
-  <script defer src="js/script.js?v=64"></script>
-  <script defer src="js/motion.js?v=3"></script>
+  <script defer src="js/script.js?v=65"></script>
+  <script defer src="js/worlds.js?v=2"></script>
+  <script defer src="js/motion.js?v=4"></script>
 </body>
 </html>

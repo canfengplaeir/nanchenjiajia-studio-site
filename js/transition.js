@@ -195,6 +195,83 @@
     return new Promise(function (resolve) { setTimeout(resolve, ms); });
   }
 
+  /* ---------- 章节幕间：跨页时像翻过一页画册 ---------- */
+  var REDUCE_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var CHAPTER_MIN = 860;
+  var CHAPTERS = {
+    home:    { num: '01', title: 'HOME',    sub: 'INDEX / WELCOME',                  meta: 'VOL. 01 / 07' },
+    studio:  { num: '03', title: 'STUDIO',  sub: 'SOUNDTRACK / ILLUSTRATION',        meta: 'SECTIONS 03 — 04 / 07' },
+    github:  { num: '05', title: 'GITHUB',  sub: 'OPEN SOURCE / MEMBERS',            meta: 'SECTION 05 / 07' },
+    archive: { num: '06', title: 'ARCHIVE', sub: 'SWAV / CONTACT',                   meta: 'SECTIONS 06 — 07 / 07' }
+  };
+  var chapterCurtain = null;
+  var cc = {};
+  var ccShownAt = 0;
+  var ccCleanupTimer = 0;
+
+  function ensureCurtain() {
+    if (chapterCurtain) return chapterCurtain;
+    chapterCurtain = document.createElement('div');
+    chapterCurtain.className = 'chapter-curtain';
+    chapterCurtain.setAttribute('aria-hidden', 'true');
+    chapterCurtain.innerHTML = [
+      '<div class="cc-top"><span>DEVCL / CHAPTER TRANSITION</span><span id="ccMeta">VOL. 01 / 07</span></div>',
+      '<div class="cc-main">',
+      '  <span class="cc-kicker">NOW ENTERING</span>',
+      '  <div class="cc-title-wrap"><span class="cc-title" id="ccTitle">HOME</span></div>',
+      '  <span class="cc-sub" id="ccSub">INDEX / WELCOME</span>',
+      '</div>',
+      '<span class="cc-num" id="ccNum">01</span>',
+      '<div class="cc-bottom"><span>NEXT SPREAD</span><i></i><span>WWW.DEVCL.TOP</span></div>'
+    ].join('');
+    document.body.appendChild(chapterCurtain);
+    cc.title = chapterCurtain.querySelector('#ccTitle');
+    cc.num   = chapterCurtain.querySelector('#ccNum');
+    cc.sub   = chapterCurtain.querySelector('#ccSub');
+    cc.meta  = chapterCurtain.querySelector('#ccMeta');
+    return chapterCurtain;
+  }
+
+  function setChapterContent(key) {
+    var ch = CHAPTERS[key] || CHAPTERS.home;
+    if (!chapterCurtain) return;
+    cc.title.textContent = ch.title;
+    cc.num.textContent = ch.num;
+    cc.sub.textContent = ch.sub;
+    cc.meta.textContent = ch.meta;
+    chapterCurtain.setAttribute('data-chapter', key);
+  }
+
+  function showChapter(key) {
+    if (REDUCE_MOTION) return false;
+    var el = ensureCurtain();
+    setChapterContent(key);
+    clearTimeout(ccCleanupTimer);
+    el.classList.remove('is-leaving', 'is-active');
+    void el.offsetWidth;                 // 重新触发 clip-path / 标题入场
+    el.classList.add('is-active');
+    root.classList.add('is-chaptering');
+    ccShownAt = performance.now();
+    return true;
+  }
+
+  function leaveChapter(token) {
+    if (!chapterCurtain || !chapterCurtain.classList.contains('is-active')) return;
+    chapterCurtain.classList.add('is-leaving');
+    clearTimeout(ccCleanupTimer);
+    ccCleanupTimer = setTimeout(function () {
+      if (token !== undefined && token !== navGen) return;
+      chapterCurtain.classList.remove('is-active', 'is-leaving');
+      root.classList.remove('is-chaptering');
+    }, 580);
+  }
+
+  function abortChapter() {
+    clearTimeout(ccCleanupTimer);
+    if (chapterCurtain) chapterCurtain.classList.remove('is-active', 'is-leaving');
+    root.classList.remove('is-chaptering');
+  }
+
   function fetchHtml(url) {
     var cleanUrl = url.split('#')[0];
     if (pageCache[cleanUrl]) return Promise.resolve(pageCache[cleanUrl]);
@@ -292,6 +369,7 @@
     var targetHash = a.hash || '';
     var token = ++navGen;
 
+    var chapterOn = showChapter(inferPageKeyFromPath(a.pathname));
     if (veil) veil.classList.add('is-on');
 
     // 黑幕淡入与 HTML fetch 并行进行，最大化缩减视觉等待
@@ -307,6 +385,7 @@
 
       var pageKey = detectPageKey(parsed);
       var manifest = PAGE_MANIFEST[pageKey] || PAGE_MANIFEST.home;
+      if (chapterOn) setChapterContent(pageKey);
 
       // 1) 彻底销毁旧页动画/监听/定时器（音频引擎不受任何影响！）
       teardownPage();
@@ -374,18 +453,29 @@
           }, 90);
         }
 
-        // 7) 黑幕淡出，展现新页面（再次确保顶格）
-        requestAnimationFrame(function () {
+        // 7) 等章节幕间停稳后，再收起幕布并把新页面交还给用户
+        var revealPage = function () {
+          if (token !== navGen) return;
           if (!targetHash) forceScrollTop();
-          requestAnimationFrame(function () {
-            if (veil) veil.classList.remove('is-on');
-          });
-        });
+          if (window.NCJNav && window.NCJNav.updateProgress) window.NCJNav.updateProgress();
+          if (veil) veil.classList.remove('is-on');
+          if (chapterOn) leaveChapter(token);
+        };
+        if (chapterOn) {
+          var remain = Math.max(0, CHAPTER_MIN - (performance.now() - ccShownAt));
+          setTimeout(function () {
+            if (token !== navGen) return;
+            requestAnimationFrame(revealPage);
+          }, remain);
+        } else {
+          requestAnimationFrame(function () { requestAnimationFrame(revealPage); });
+        }
       });
     }).catch(function () {
       deferModuleRun = false;
       root.style.scrollBehavior = '';
       if (token !== navGen) return;
+      abortChapter();
       hardNavigate(targetUrl);
     });
   }

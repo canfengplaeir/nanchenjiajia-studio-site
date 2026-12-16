@@ -205,10 +205,21 @@
       fig.setAttribute('aria-label', '查看作品：' + (title || ('作品 ' + label)));
 
       var img = document.createElement('img');
+      img.className = 'work-mono';
       img.alt = title || ('作品 ' + label);
       img.decoding = 'async';
       img.loading = 'lazy';
       img.src = thumb;
+
+      // 彩色显影层：同一张图叠在灰度底图上，由 CSS 径向遮罩圈出指针附近
+      var colorImg = document.createElement('img');
+      colorImg.className = 'work-color';
+      colorImg.alt = '';
+      colorImg.setAttribute('aria-hidden', 'true');
+      colorImg.decoding = 'async';
+      colorImg.loading = 'lazy';
+      colorImg.draggable = false;
+      colorImg.src = thumb;
 
       (function (fEl, imEl) {
         function done() { fEl.classList.remove('is-loading'); }
@@ -224,6 +235,7 @@
       no.textContent = label;
 
       fig.appendChild(img);
+      fig.appendChild(colorImg);
       fig.appendChild(no);
       if (title) {
         var cap = document.createElement('figcaption');

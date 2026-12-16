@@ -71,6 +71,7 @@
     fig.setAttribute('aria-label', '查看插画：' + (item.t || ('Frame ' + (idx + 1))));
 
     var img = doc.createElement('img');
+    img.className = 'arc-gal-mono';
     img.alt = item.t || '';
     img.decoding = 'async';
     img.loading = 'lazy';
@@ -78,6 +79,17 @@
     img.setAttribute('data-src', item.thumb);
 
     fig.appendChild(img);
+
+    // 同源彩色显影层：默认隐藏，指针经过时仅在光斑内显出原画颜色
+    var colorImg = doc.createElement('img');
+    colorImg.className = 'arc-gal-color';
+    colorImg.alt = '';
+    colorImg.setAttribute('aria-hidden', 'true');
+    colorImg.decoding = 'async';
+    colorImg.loading = 'lazy';
+    colorImg.draggable = false;
+    colorImg.setAttribute('data-src', item.thumb);
+    fig.appendChild(colorImg);
 
     if (item.t) {
       var cap = doc.createElement('figcaption');
@@ -108,17 +120,23 @@
   var figs = [].slice.call(rowsEl.querySelectorAll('.arc-gal-item'));
 
   function loadOne(fig) {
-    var img = fig.querySelector('img');
-    if (!img) return;
-    var src = img.getAttribute('data-src');
+    var imgs = fig.querySelectorAll('img');
+    if (!imgs.length) return;
+    var src = imgs[0].getAttribute('data-src');
     if (!src) return;
-    img.removeAttribute('data-src');
 
     function show() { fig.classList.add('is-in'); }
 
-    img.src = src;
-    if (img.decode) img.decode().then(show, show);
-    else img.addEventListener('load', show, { once: true });
+    // 灰度底图与彩色层同时加载（同一 URL 走缓存，不会多一次网络请求）
+    for (var i = 0; i < imgs.length; i++) {
+      var im = imgs[i];
+      im.removeAttribute('data-src');
+      im.src = src;
+    }
+    var base = imgs[0];
+    if (base.decode) base.decode().then(show, show);
+    else if (base.complete) show();
+    else base.addEventListener('load', show, { once: true });
   }
 
   if (countEl) countEl.textContent = String(resolvedItems.length);

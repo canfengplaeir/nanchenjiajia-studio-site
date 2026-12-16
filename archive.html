@@ -34,7 +34,7 @@
   </script>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/plus-jakarta-sans-400.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-mono-400.woff2" crossorigin />
-  <link rel="stylesheet" href="css/style.css?v=131" />
+  <link rel="stylesheet" href="css/style.css?v=132" />
   <script>
     try {
       document.documentElement.classList.add('js-on');
@@ -45,6 +45,8 @@
   </script>
 </head>
 <body>
+
+  <a class="skip-link" href="#mainContent">跳到主要内容</a>
 
   <div class="grain-overlay" aria-hidden="true"></div>
   <div class="page-veil" id="pageVeil" aria-hidden="true"></div>
@@ -59,7 +61,7 @@
       <a href="index.html"><span>HOME</span></a>
       <a href="studio.html"><span>STUDIO</span></a>
       <a href="github.html"><span>GITHUB</span></a>
-      <a href="archive.html" class="active"><span>ARCHIVE</span></a>
+      <a href="archive.html" class="active" aria-current="page"><span>ARCHIVE</span></a>
     </nav>
     <button class="menu-toggle" id="menuToggle" type="button"
             aria-label="打开菜单" aria-controls="siteMenu" aria-expanded="false">
@@ -72,7 +74,7 @@
     <canvas class="bg-particles" id="bgParticles" aria-hidden="true"></canvas>
 
     <!-- 主体：ARCHIVE 页 -->
-    <main class="archive-page">
+    <main class="archive-page" id="mainContent" tabindex="-1">
       <span class="section-ghost" aria-hidden="true">06</span>
       <div class="arc-grid">
 
@@ -205,7 +207,7 @@
   <script defer src="js/typewriter-sfx.js?v=1"></script>
   <script defer src="js/audio-engine.js?v=3"></script>
   <script defer src="js/transition.js?v=6"></script>
-  <script defer src="js/nav.js?v=4"></script>
+  <script defer src="js/nav.js?v=6"></script>
   <script defer src="js/bgm.js?v=12"></script>
   <script defer src="js/particles.js?v=4"></script>
   <script defer src="js/archive.js?v=48"></script>

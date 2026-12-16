@@ -79,6 +79,24 @@ body {
   outline-offset: 3px;
 }
 
+/* 键盘跳过导航：平时藏在视口外，Tab 聚焦时显现 */
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 16px;
+  z-index: 10001;
+  padding: 10px 16px;
+  background: var(--white);
+  color: var(--black);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-decoration: none;
+  transform: translateY(-180%);
+  transition: transform 0.2s ease;
+}
+.skip-link:focus { transform: translateY(0); outline: 2px solid var(--white); outline-offset: 3px; }
+#mainContent:focus { outline: none; }
+
 /* 极简深色滚动条 */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: #000; }
@@ -204,6 +222,7 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
 }
 
 .brand {
+  position: relative;
   justify-self: start;
   color: var(--white);
   font-family: var(--font-display);
@@ -214,12 +233,19 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   text-transform: uppercase;
   transition: opacity 0.2s ease, letter-spacing 0.3s ease;
 }
+.brand::before,
+.logo::before {
+  content: "";
+  position: absolute;
+  inset: -11px 0;
+}
 .brand:hover { opacity: 0.78; letter-spacing: 5px; }
 
 /* 顶部居中的 logo（高度与状态栏文字一致）
    职责分离：父层 <a> 负责悬浮的位移/缩放（纯 CSS），
    子层 <img> 负责柔光与呼吸；GSAP 入场动画只作用于 <img>，互不覆盖 */
 .logo {
+  position: relative;
   justify-self: center;
   display: block;
   line-height: 0;
@@ -268,6 +294,7 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
 /* 每个菜单项盒子高度固定 20px：选中态只加装饰，不改盒子尺寸，
    否则 flex 居中会把文字顶上去 1.5px，五个选项就参差不齐 */
 .menu a {
+  position: relative;
   display: flex;
   align-items: center;
   height: 20px;
@@ -330,6 +357,16 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
 .menu a.active {
   color: var(--white);
 }
+@media (min-width: 721px) {
+  .menu a::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -11px;
+    bottom: -11px;
+  }
+}
 
 /* ============ 竖屏：三条横线菜单按钮（宽屏隐藏） ============ */
 .menu-toggle {
@@ -342,6 +379,11 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   background: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+.menu-toggle::before {
+  content: "";
+  position: absolute;
+  inset: -7px -4px;
 }
 .menu-toggle .bar {
   position: absolute;
@@ -380,6 +422,11 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   cursor: pointer;
   vertical-align: middle;
   -webkit-tap-highlight-color: transparent;
+}
+.bgm-toggle::before {
+  content: "";
+  position: absolute;
+  inset: -9px -8px;
 }
 
 .bgm-tri {
@@ -1021,7 +1068,7 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
 .people-switch .ps-bar {
   position: relative;
   width: 34px;
-  height: 22px;             /* 扩大点击命中区，视觉横杠只有 2px */
+  height: 36px;             /* 扩大点击命中区，视觉横杠只有 2px */
   padding: 0;
   border: 0;
   background: none;
@@ -1115,10 +1162,16 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
 
 /* 首行名字的可点击 GitHub 链接：保持注释绿，加下划线暗示可点 */
 .name-link {
+  position: relative;
   color: #8fc07a;
   text-decoration: none;
   border-bottom: 1px solid rgba(143, 192, 122, 0.45);
   transition: color .25s ease, border-color .25s ease;
+}
+.name-link::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
 }
 .name-link:hover {
   color: #ffffff;
@@ -1371,6 +1424,10 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
 }
 .soundbar:hover .sb-line,
 .soundbar:focus-visible .sb-line { background: rgba(255, 255, 255, 0.45); }
+.soundbar:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.36);
+  outline-offset: 6px;
+}
 .sb-fill {
   position: absolute;
   left: 0; top: 0;
@@ -1417,14 +1474,20 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 .sb-step {
   border: 0;
   background: none;
-  padding: 0 3px;
+  width: 28px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
   color: rgba(255, 255, 255, 0.44);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1;
   cursor: pointer;
   transition: color 0.2s ease, transform 0.2s ease;
@@ -1437,7 +1500,10 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
 .sb-mute {
   border: 0;
   background: none;
-  padding: 2px;
+  width: 28px;
+  height: 32px;
+  padding: 0;
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1457,10 +1523,10 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
 .sb-mute:hover,
 .sb-mute:focus-visible { color: var(--white); }
 .sb-icon {
-  width: 12px;
+  width: 14px;
   text-align: center;
   color: var(--white);
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0;
   display: inline-block;
   transform-origin: center;
@@ -1476,6 +1542,7 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   100% { transform: scale(1);   opacity: 1; }
 }
 .sb-time {
+  margin-left: 2px;
   font-family: var(--font-mono);
   letter-spacing: 1px;
   font-variant-numeric: tabular-nums;
@@ -1687,6 +1754,11 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
 }
 .track:last-child { border-bottom: none; }
 .track:hover { background: rgba(255, 255, 255, 0.045); }
+.track:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.55);
+  outline-offset: -2px;
+  background: rgba(255, 255, 255, 0.05);
+}
 .track:active { background: rgba(255, 255, 255, 0.08); }
 .track.active::before { transform: scaleY(0.55); opacity: 0.65; }
 .track.is-playing::before { transform: scaleY(1); opacity: 1; }
@@ -1796,14 +1868,14 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   z-index: 60;
   user-select: none;
 }
 .gh-switch .gs-bar {
   position: relative;
-  width: 26px;
-  height: 34px;             /* 扩大点击命中区，视觉竖条只有 2px 宽 */
+  width: 36px;
+  height: 40px;             /* 扩大点击命中区，视觉竖条只有 2px 宽 */
   padding: 0;
   border: 0;
   background: none;
@@ -1963,6 +2035,7 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
 }
 
 .gh-link {
+  position: relative;
   display: inline-block;
   font-size: 12px;
   letter-spacing: 2px;
@@ -1971,6 +2044,11 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   border-bottom: 1px solid var(--line);
   padding-bottom: 3px;
   transition: color 0.25s ease, border-color 0.25s ease;
+}
+.gh-link::before {
+  content: "";
+  position: absolute;
+  inset: -8px 0;
 }
 
 .gh-link:hover { color: var(--white); border-color: var(--white); }
@@ -2324,9 +2402,9 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
     transform: translateX(-50%);
     flex-direction: row;
     justify-content: center;
-    gap: 16px;
+    gap: 10px;
   }
-  .gh-switch .gs-bar { width: 34px; height: 26px; }
+  .gh-switch .gs-bar { width: 44px; height: 36px; }
   .gh-switch .gs-track {
     left: 0; right: 0;
     top: 50%;

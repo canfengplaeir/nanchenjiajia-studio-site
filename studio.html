@@ -34,7 +34,7 @@
   </script>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/plus-jakarta-sans-400.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-mono-400.woff2" crossorigin />
-  <link rel="stylesheet" href="css/style.css?v=131" />
+  <link rel="stylesheet" href="css/style.css?v=132" />
   <script>
     try {
       document.documentElement.classList.add('js-on');
@@ -45,6 +45,8 @@
   </script>
 </head>
 <body>
+
+  <a class="skip-link" href="#mainContent">跳到主要内容</a>
 
   <div class="grain-overlay" aria-hidden="true"></div>
   <div class="page-veil" id="pageVeil" aria-hidden="true"></div>
@@ -57,7 +59,7 @@
     </a>
     <nav class="menu" id="siteMenu">
       <a href="index.html"><span>HOME</span></a>
-      <a href="studio.html" class="active"><span>STUDIO</span></a>
+      <a href="studio.html" class="active" aria-current="page"><span>STUDIO</span></a>
       <a href="github.html"><span>GITHUB</span></a>
       <a href="archive.html"><span>ARCHIVE</span></a>
     </nav>
@@ -69,7 +71,7 @@
 
   <!-- 主体：专辑页面 -->
   <div id="pjaxRoot" data-page="studio">
-    <main class="music-page">
+    <main class="music-page" id="mainContent" tabindex="-1">
       <span class="section-ghost" aria-hidden="true">03</span>
       <section class="album">
         <div class="album-left">
@@ -226,13 +228,13 @@
   <script defer src="js/typewriter-sfx.js?v=1"></script>
   <script defer src="js/audio-engine.js?v=3"></script>
   <script defer src="js/transition.js?v=6"></script>
-  <script defer src="js/nav.js?v=4"></script>
+  <script defer src="js/nav.js?v=6"></script>
   <script defer src="js/bgm.js?v=12"></script>
   <script defer src="js/particles.js?v=4"></script>
   <script defer src="js/ribbon.js?v=7"></script>
   <script defer src="js/works-list.js?v=3"></script>
   <script defer src="js/works.js?v=11"></script>
-  <script defer src="js/studio.js?v=4"></script>
+  <script defer src="js/studio.js?v=5"></script>
   <script defer src="js/motion.js?v=3"></script>
 </body>
 </html>

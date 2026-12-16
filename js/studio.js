@@ -234,6 +234,7 @@
 
     bar.addEventListener('click', function () { engine.toggle(); });
     bar.addEventListener('keydown', function (e) {
+      if (e.target !== bar) return;   // 子按钮自行处理键盘激活，避免触发两次
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
         e.preventDefault();
         engine.toggle();

@@ -41,7 +41,10 @@
     if (!nav.contains(e.target)) close();
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' || e.keyCode === 27) close();
+    if (e.key === 'Escape' || e.keyCode === 27) {
+      if (nav.classList.contains(OPEN) && menu.contains(document.activeElement)) btn.focus();
+      close();
+    }
   });
 
   // 拉宽窗口回到宽屏时自动收起，避免留下一个不可见但占着状态的菜单
@@ -56,6 +59,26 @@
   prog.setAttribute('aria-hidden', 'true');
   nav.appendChild(prog);
 
+  var backTop = document.getElementById('backTop');
+  if (backTop) {
+    backTop.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  // 跳到主内容：除锚点滚动外，把键盘焦点也交给 <main>
+  var skipLink = document.querySelector('.skip-link');
+  if (skipLink) {
+    skipLink.addEventListener('click', function (e) {
+      var main = document.getElementById('mainContent');
+      if (!main) return;
+      e.preventDefault();
+      main.focus();
+      try {
+        history.replaceState(null, '', '#mainContent');
+      } catch (err) {}
+    });
+  }
   var pTicking = false;
   function updateProgress() {
     pTicking = false;
@@ -104,6 +127,11 @@
       for (var i = 0; i < curLinks.length && i < nextLinks.length; i++) {
         curLinks[i].setAttribute('href', nextLinks[i].getAttribute('href') || '#');
         curLinks[i].className = nextLinks[i].className || '';
+        if (nextLinks[i].hasAttribute('aria-current')) {
+          curLinks[i].setAttribute('aria-current', nextLinks[i].getAttribute('aria-current'));
+        } else {
+          curLinks[i].removeAttribute('aria-current');
+        }
       }
 
       if (window.NCJBgmUI && window.NCJBgmUI.place) {

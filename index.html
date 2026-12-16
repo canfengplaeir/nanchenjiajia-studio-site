@@ -45,7 +45,7 @@
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/plus-jakarta-sans-400.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-mono-400.woff2" crossorigin />
   <link rel="preload" as="image" type="image/jpeg" href="assets/hero.jpeg" />
-  <link rel="stylesheet" href="css/style.css?v=131" />
+  <link rel="stylesheet" href="css/style.css?v=132" />
   <script>
     try {
       document.documentElement.classList.add('js-on');
@@ -56,6 +56,8 @@
   </script>
 </head>
 <body>
+
+  <a class="skip-link" href="#mainContent">跳到主要内容</a>
 
   <!-- 全站静态胶片纸墨微纹理（零网络、零耗电） -->
   <div class="grain-overlay" aria-hidden="true"></div>
@@ -70,7 +72,7 @@
       <img src="assets/logo.svg" alt="DEVCL Logo" />
     </a>
     <nav class="menu" id="siteMenu">
-      <a href="#top" class="active"><span>HOME</span></a>
+      <a href="#top" class="active" aria-current="page"><span>HOME</span></a>
       <a href="studio.html"><span>STUDIO</span></a>
       <a href="github.html"><span>GITHUB</span></a>
       <a href="archive.html"><span>ARCHIVE</span></a>
@@ -120,7 +122,7 @@
     </section>
 
     <!-- 下滑出的内容：关于 DEVCL 成员 + 站内导览 -->
-    <main class="content">
+    <main class="content" id="mainContent" tabindex="-1">
       <section class="about panel" id="about">
         <span class="section-ghost" aria-hidden="true">02</span>
         <div class="sec-kicker-bar">
@@ -167,7 +169,7 @@
   <script defer src="js/typewriter-sfx.js?v=1"></script>
   <script defer src="js/audio-engine.js?v=3"></script>
   <script defer src="js/transition.js?v=6"></script>
-  <script defer src="js/nav.js?v=5"></script>
+  <script defer src="js/nav.js?v=6"></script>
   <script defer src="js/bgm.js?v=12"></script>
   <script defer src="js/particles.js?v=5"></script>
   <script defer src="js/script.js?v=63"></script>

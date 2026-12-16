@@ -559,6 +559,36 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   .hero-frame.is-crop-tight .hero-vignette::before { opacity: 1; }
 }
 
+.hero-edition {
+  position: absolute;
+  left: clamp(22px, 2.4vw, 36px);
+  right: clamp(22px, 2.4vw, 36px);
+  bottom: 24px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  pointer-events: none;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 2.2px;
+  color: rgba(255, 255, 255, 0.56);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.88);
+}
+.hero-edition i {
+  display: inline-block;
+  width: 16px;
+  height: 1px;
+  margin: 0 6px;
+  vertical-align: middle;
+  background: rgba(255, 255, 255, 0.4);
+}
+@media (max-width: 1050px) {
+  .hero-edition { display: none; }
+}
+
 .hero-caption {
   position: absolute;
   left: 0;
@@ -575,9 +605,28 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.92);
   transition: opacity 0.3s ease;
 }
+.caption-line {
+  position: relative;
+  display: inline-block;
+  padding: 0 48px;
+}
+.caption-line::before,
+.caption-line::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 26px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.48);
+}
+.caption-line::before { left: 0; }
+.caption-line::after { right: 0; }
 
 @media (max-width: 720px) {
   .hero-caption { white-space: normal; letter-spacing: 0.22em; font-size: 13px; }
+  .caption-line { padding: 0 18px; }
+  .caption-line::before,
+  .caption-line::after { width: 12px; }
 }
 
 .scroll-hint {
@@ -615,6 +664,27 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   flex-direction: column;
 }
 
+/* 章节巨型描边数字：仅作为纸面留白里的低对比印刷底纹，不参与阅读与点击 */
+.section-ghost {
+  position: absolute;
+  z-index: -1;
+  top: clamp(30px, 4.5vw, 68px);
+  right: clamp(12px, 4vw, 54px);
+  pointer-events: none;
+  user-select: none;
+  font-family: var(--font-display);
+  font-size: clamp(150px, 20vw, 300px);
+  font-weight: 300;
+  line-height: 0.78;
+  letter-spacing: -0.07em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.055);
+  font-variant-numeric: tabular-nums;
+}
+.music-page .section-ghost { top: clamp(54px, 8vh, 86px); }
+.gh-page .section-ghost { top: clamp(52px, 5vw, 66px); right: 0; }
+.archive-page .section-ghost { top: clamp(64px, 7.5vh, 88px); }
+
 /* 方框去掉：不要边框、不要底色 */
 .panel {
   width: 100%;              /* 在 flex 列父容器里明确撑满，再靠 max-width 收口 */
@@ -628,6 +698,8 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
 /* ---- 关于我：左方框头像 / 右代码编辑器，垂直居中对齐；切换器在整块正下方居中 ---- */
 .about {
   flex: 1 1 auto;          /* 撑满下方内容区，让页脚落到最底部 */
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;   /* 纵向：上方是头像+文字的组合行，下方是切换器 */
   align-items: center;
@@ -734,6 +806,15 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   letter-spacing: 4px;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.44);
+}
+.sec-kicker::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 11px;
+  vertical-align: 1px;
+  background: rgba(255, 255, 255, 0.62);
 }
 .sec-kicker-tag {
   font-family: var(--font-mono);
@@ -862,6 +943,23 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   background: rgba(18, 18, 18, 0.88);
   transform: translateY(-3px);
 }
+.hi-card::before {
+  content: "";
+  position: absolute;
+  left: 20px;
+  bottom: 0;
+  z-index: 2;
+  width: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0));
+  transition: width 0.5s cubic-bezier(.16, 1, .3, 1);
+}
+.hi-card:hover::before,
+.hi-card:focus-visible::before { width: calc(100% - 40px); }
+.hi-card:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.72);
+  outline-offset: 3px;
+}
 .hi-card:hover::after { opacity: 1; }
 .hi-top {
   display: flex;
@@ -901,8 +999,10 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   .sec-kicker-bar { align-items: center; gap: 8px; margin-bottom: 6px; }
   .sec-kicker,
   .sec-kicker-tag { white-space: nowrap; }
-  .sec-kicker { font-size: 9px; letter-spacing: 2px; }
+  .sec-kicker { font-size: 9px; letter-spacing: 1.8px; }
+  .sec-kicker::before { width: 4px; height: 4px; margin-right: 7px; }
   .sec-kicker-tag { font-size: 8px; letter-spacing: 1.5px; }
+  .section-ghost { display: none; }
 }
 
 @media (max-width: 360px) {
@@ -1061,7 +1161,7 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   width: 100%;
   /* ---- 尺寸总控：只改这几个变量就能调整整块大小 ---- */
   --fl-scale: 1;                              /* ① 整体缩放：0.8 = 整块矮 20%，1.2 = 高 20% */
-  --fl-top: 500px;                            /* ② 与正文之间的距离（只挪位置，不影响块高） */
+  --fl-top: clamp(160px, 18vw, 260px);       /* ② 与正文之间的距离（只挪位置，不影响块高） */
   --fl-pad-top: calc(40px * var(--fl-scale));    /* 块顶 → 表头 */
   --fl-head-gap: calc(46px * var(--fl-scale));   /* 表头 → 链接列表 */
   --fl-row: calc(9px * var(--fl-scale));         /* 每行链接的上下留白 */
@@ -1117,6 +1217,13 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   color: rgba(255, 255, 255, 0.24);
   font-variant-numeric: tabular-nums;
 }
+.fl-count::after {
+  content: " LINKS";
+  margin-left: 2px;
+  font-size: 8px;
+  letter-spacing: 1.6px;
+  color: rgba(255, 255, 255, 0.3);
+}
 
 /* 4 列，每列内部向下排列；列数量可不同，左对齐 */
 .fl-grid {
@@ -1129,15 +1236,26 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   display: flex;
   flex-direction: column;
   min-width: 0;
+  counter-reset: fl-index;
 }
 /* 每列顶部英文标题：小字、低调，跟 fl-sub 同语气 */
 .fl-col-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 10px;
   letter-spacing: 2.6px;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.38);
   padding-bottom: 14px;
   margin-bottom: 10px;
+}
+.fl-col-title::before {
+  content: "";
+  width: 14px;
+  height: 1px;
+  flex: 0 0 auto;
+  background: rgba(255, 255, 255, 0.26);
 }
 
 /* 纯文字链接：无边框、无底色 */
@@ -1160,11 +1278,24 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.fl-link::before {
+  counter-increment: fl-index;
+  content: counter(fl-index, decimal-leading-zero);
+  flex: 0 0 26px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.2);
+  transition: color 0.28s ease;
+}
 /* hover：文字转白，编号提亮，整行右移一点点 */
-.fl-link:hover {
+.fl-link:hover,
+.fl-link:focus-visible {
   color: var(--white);
   transform: translateX(3px);
 }
+.fl-link:hover::before,
+.fl-link:focus-visible::before { color: rgba(255, 255, 255, 0.72); }
 .fl-link:focus-visible {
   outline: 1px solid rgba(255, 255, 255, 0.5);
   outline-offset: 4px;
@@ -1206,6 +1337,7 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
 .music-page {
   position: relative;
   z-index: 2;
+  isolation: isolate;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -1369,6 +1501,10 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   flex: 0 0 auto;
   width: 320px;
   max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
   perspective: 900px;
 }
 .album-cover {
@@ -1412,7 +1548,6 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   display: block;
 }
 .album-meta {
-  margin-top: 16px;
   width: 320px;
   max-width: 100%;
 }
@@ -1453,6 +1588,7 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
 .album-info {
   flex: 1 1 auto;
   min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;         /* 让列表纵向撑满，底部与左列对齐 */
 }
@@ -1480,6 +1616,25 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   letter-spacing: 5px;
   color: var(--white-dim);
   text-transform: uppercase;
+}
+.tracks-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1.4;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.42);
+}
+.tracks-top span:last-child {
+  color: rgba(255, 255, 255, 0.27);
+  letter-spacing: 1.8px;
 }
 .tracks {
   list-style: none;
@@ -1593,7 +1748,7 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   }
   .album-meta {
     width: 100%;
-    margin-top: 18px;
+    margin-top: 0;
   }
   .meta-row { grid-template-columns: 112px 1fr; gap: 8px; }
   .album-title { font-size: 30px; }
@@ -1604,6 +1759,8 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
 @media (max-width: 560px) {
   .music-page { padding: 92px 20px 56px; }   /* 左右收到 20px，和页脚同一边距 */
   .album-cover { max-width: 100%; margin-inline: 0; }  /* 手机上封面与规格表同宽，左右都贴边 */
+  .tracks-top { margin-top: 20px; letter-spacing: 1.8px; }
+  .tracks-top span:last-child { letter-spacing: 1.2px; }
 }
 
 /* (已移除废弃的网易云底部外链播放器样式，全部曲目由 js/studio.js 本地/CDN 播放) */
@@ -1616,6 +1773,7 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   margin: 0 auto;
   position: relative;
   z-index: 2;               /* 盖在等高线背景（z-index:1）之上 */
+  isolation: isolate;
 }
 
 /* 上排：左资料 / 右贡献表 */
@@ -1763,6 +1921,25 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   color: var(--white-dim);
 }
 
+.gh-index {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.34);
+}
+.gh-index b {
+  font-weight: 400;
+  letter-spacing: 1.5px;
+  color: rgba(255, 255, 255, 0.68);
+  font-variant-numeric: tabular-nums;
+}
+
 .gh-name {
   font-size: 24px;
   font-weight: 400;
@@ -1807,10 +1984,23 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
 }
 
 .gh-graph-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
   font-size: 13px;
   color: var(--white-dim);
   letter-spacing: 1px;
   margin-bottom: 16px;
+}
+.gh-graph-head::after {
+  content: "ANNUAL ACTIVITY";
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.28);
+  white-space: nowrap;
 }
 
 .gh-graph-head strong {
@@ -1919,13 +2109,37 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
 /* ---- 下排：项目 ---- */
 .gh-repos-sec { margin-top: 76px; }
 
+.gh-sec-head {
+  text-align: center;
+  margin-bottom: 34px;
+}
+.gh-sec-kicker {
+  margin-bottom: 11px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 3.4px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.34);
+}
 .gh-sec-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
   font-size: 18px;
   font-weight: 400;
   letter-spacing: 8px;
   text-align: center;
-  margin-bottom: 34px;
 }
+.gh-sec-title::before,
+.gh-sec-title::after {
+  content: "";
+  width: 34px;
+  height: 1px;
+  flex: 0 0 auto;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.34));
+}
+.gh-sec-title::after { transform: scaleX(-1); }
 
 .gh-repos {
   display: grid;
@@ -2130,9 +2344,15 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   .gh-avatar-wrap { width: 108px; height: 108px; }
   .gh-avatar { width: 108px; height: 108px; }
   .gh-graph-wrap { padding: 18px 16px 14px; }
+  .gh-graph-head { justify-content: flex-start; gap: 6px; }
+  .gh-graph-head::after { display: none; }
   .gh-graph { --cell: 5px; --gap: 1px; }   /* 窄屏缩小单元格，本地兜底图也能装下不溢出 */
   .gh-repos { grid-template-columns: 1fr; }
-  .gh-sec-title { font-size: 16px; letter-spacing: 5px; }
+  .gh-sec-head { margin-bottom: 28px; }
+  .gh-sec-title { gap: 14px; font-size: 16px; letter-spacing: 5px; }
+  .gh-sec-title::before,
+  .gh-sec-title::after { width: 22px; }
+  .gh-index { margin-bottom: 8px; }
 }
 
 
@@ -2149,42 +2369,71 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
 }
 .works-head {
   display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding-bottom: 16px;
-  margin-bottom: 18px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 18px;
+  margin-bottom: 22px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+}
+.works-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 15px;
+  min-width: 0;
 }
 .works-kicker {
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 2px;
-  color: rgba(255, 255, 255, 0.36);
+  font-size: 9px;
+  letter-spacing: 2.4px;
+  color: rgba(255, 255, 255, 0.4);
 }
 .works-title {
   font-family: var(--font-display);
-  font-size: 12px;
-  letter-spacing: 6px;
+  font-size: 21px;
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: 5px;
   color: var(--white);
 }
 .works-sub {
   font-size: 9px;
   letter-spacing: 2.6px;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.30);
+  color: rgba(255, 255, 255, 0.32);
+}
+.works-tools {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
 }
 .works-shuffle {
-  margin-left: auto;
-  padding: 4px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: transparent;
   color: rgba(255, 255, 255, 0.5);
+  font-family: var(--font-mono);
   font-size: 9px;
+  line-height: 1;
   letter-spacing: 2.2px;
   text-transform: uppercase;
   cursor: pointer;
   transition: color 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
 }
+.ws-glyph {
+  display: inline-block;
+  font-size: 13px;
+  line-height: 1;
+  transition: transform 0.5s cubic-bezier(.16, 1, .3, 1);
+}
+.works-shuffle:hover .ws-glyph,
+.works-shuffle:focus-visible .ws-glyph { transform: rotate(115deg); }
 .works-shuffle:hover,
 .works-shuffle:focus-visible {
   color: var(--white);
@@ -2199,10 +2448,19 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   100% { opacity: 1;   transform: none; }
 }
 .works-count {
+  white-space: nowrap;
+  font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 2px;
-  color: rgba(255, 255, 255, 0.24);
+  color: rgba(255, 255, 255, 0.36);
   font-variant-numeric: tabular-nums;
+}
+.works-count b {
+  margin-right: 2px;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .works-grid {
@@ -2394,6 +2652,7 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
 .archive-page {
   position: relative;
   z-index: 2;
+  isolation: isolate;
   min-height: 100vh;
   min-height: 100svh;
   display: flex;
@@ -2460,7 +2719,19 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   width: min(300px, 100%);
   height: 1px;
   margin-top: 34px;
-  background: var(--line);
+  position: relative;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0.14) 58%, rgba(255, 255, 255, 0) 100%);
+}
+.arc-rule::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.36);
 }
 
 /* ---- 联系方式：圆形按钮（邮箱 / GitHub / 哔哩哔哩 / QQ） ----
@@ -2471,6 +2742,15 @@ html.is-intro, html.is-intro body { overflow: hidden; height: 100%; }
   gap: 12px;
   margin-top: 30px;
   opacity: 0;                       /* 由 archive.js 在打完字后淡入 */
+}
+.arc-social::before {
+  content: "CONTACT";
+  margin-right: 4px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 2.4px;
+  color: rgba(255, 255, 255, 0.34);
+  white-space: nowrap;
 }
 html:not(.js-on) .arc-social,
 .arc-social.is-in { opacity: 1; }
@@ -2592,6 +2872,7 @@ html:not(.js-on) .arc-ch { opacity: 1; }
   .arc-desc { font-size: 16px; letter-spacing: 2.2px; }
   .arc-rule { margin-top: 26px; }
   .arc-social { gap: 10px; margin-top: 24px; }
+  .arc-social::before { display: none; }
   .arc-soc { --s: 38px; }
   .arc-soc svg { width: 15px; height: 15px; }
   .arc-visual { max-width: 100%; }
@@ -2625,11 +2906,21 @@ html:not(.js-on) .arc-ch { opacity: 1; }
    列数由 works.js 按容器宽度决定（6/5/4/3/2 列），这里只管留白和字号。 */
 @media (max-width: 720px) {
   .works { padding: 0 20px; margin-top: 64px; }
-  .works-head { padding-bottom: 12px; margin-bottom: 14px; }
+  .works-head { align-items: flex-start; flex-wrap: wrap; gap: 14px; padding-bottom: 14px; margin-bottom: 16px; }
+  .works-heading { flex: 1 1 100%; gap: 6px 10px; }
+  .works-kicker { flex: 1 1 100%; font-size: 8px; letter-spacing: 2px; }
+  .works-title { font-size: 20px; letter-spacing: 4px; }
+  .works-sub { font-size: 8px; line-height: 1.5; letter-spacing: 1.7px; }
+  .works-tools { width: 100%; justify-content: space-between; gap: 12px; margin-left: 0; }
+  .works-shuffle { min-height: 36px; }
+  .works-count b { font-size: 13px; }
 }
 @media (max-width: 560px) {
   .works { padding: 0 16px; margin-top: 56px; }
-  .works-title { font-size: 11px; letter-spacing: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-glyph { transition: none; }
 }
 
 /* ============================================================

@@ -34,7 +34,7 @@
   </script>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/plus-jakarta-sans-400.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-mono-400.woff2" crossorigin />
-  <link rel="stylesheet" href="css/style.css?v=129" />
+  <link rel="stylesheet" href="css/style.css?v=131" />
   <script>
     try {
       document.documentElement.classList.add('js-on');
@@ -70,6 +70,7 @@
   <!-- 主体：专辑页面 -->
   <div id="pjaxRoot" data-page="studio">
     <main class="music-page">
+      <span class="section-ghost" aria-hidden="true">03</span>
       <section class="album">
         <div class="album-left">
           <div class="album-cover">
@@ -120,6 +121,10 @@
             <p class="album-sub">DEVCL SELECTION</p>
           </header>
 
+          <div class="tracks-top" aria-hidden="true">
+            <span>Tracklist</span>
+            <span>12 cuts / select to play</span>
+          </div>
           <ol class="tracks">
             <li class="track track-mirror" data-play="mirror" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 Mirror"><span class="t-no">01</span><span class="t-title">Mirror</span><span class="t-artist">HoneyComeBear</span></li>
             <li class="track track-soda" data-play="soda" role="button" tabindex="0" aria-pressed="false" title="点击直接播放 SODA"><span class="t-no">02</span><span class="t-title">SODA</span><span class="t-artist">ちびた, そらいろくらぶ</span></li>
@@ -153,11 +158,15 @@
     <section class="works" id="works" aria-labelledby="worksTitle"
              data-works="assets/works-thumb/" data-work-count="63" data-ext="webp">
       <div class="works-head">
-        <span class="works-kicker">04 /</span>
-        <span class="works-title" id="worksTitle">YUNA ゆうな</span>
-        <span class="works-sub">Excellent illustration</span>
-        <button type="button" class="works-shuffle" id="worksShuffle" aria-label="重新随机排列作品">SHUFFLE ↻</button>
-        <span class="works-count" id="worksCount">63</span>
+        <div class="works-heading">
+          <span class="works-kicker">04 / GALLERY</span>
+          <span class="works-title" id="worksTitle">YUNA ゆうな</span>
+          <span class="works-sub">Excellent illustration</span>
+        </div>
+        <div class="works-tools">
+          <button type="button" class="works-shuffle" id="worksShuffle" aria-label="重新随机排列作品">SHUFFLE <span class="ws-glyph" aria-hidden="true">↻</span></button>
+          <span class="works-count"><b id="worksCount">63</b> WORKS</span>
+        </div>
       </div>
       <div class="works-grid" id="worksGrid"></div>
     </section>

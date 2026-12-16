@@ -311,7 +311,7 @@ const homeCleanups = [];
     const slack = h * HERO_RATIO - w;       // 横向可裁切的余量
     let pos = 50;
     let cropTight = false;
-    if (slack > 0 && w <= 900) {
+    if (slack > 0 && h >= w) {
       const safeOffset = CROP_SAFE_X * (h / 2160);
       pos = Math.min(100, Math.max(50, safeOffset / slack * 100));
       cropTight = safeOffset >= slack;        // 余量不够时用一角柔和暗部接住原画署名
